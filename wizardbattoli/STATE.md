@@ -23,7 +23,7 @@ jump, duck, turn, height checks, zap/frizz, blind, block) is the prototype to li
 - Spells (cast with the wand):
   - **Fulminatrix**: lightning, dark blue + bright yellow, **6 damage**, strikes fast (quick wind-up, instant bolt).
   - **Vortex**: tornado, grey + white, **8 damage**, slow: travels across the floor 30% slower than the first draft (392 px/s in the 1200-wide scene).
-  - (Damages swapped and speeds set by family rule, 2026-12-12.)
+  - (Damages and speeds rebalanced 2026-12-12.)
   - **Defendo**: light blue shield when the enemy attacks: you only take 20% of the damage.
   - **Lumi**: dash of white light, 4 damage, enemy blind for 5 seconds.
 - Arena: indoors, round; grey floor, short wall red / yellow / blue, spectators in green robes behind.
@@ -33,7 +33,7 @@ jump, duck, turn, height checks, zap/frizz, blind, block) is the prototype to li
 
 - Robe: black with a blue lining / trim. Everyone wears a **pointy hat** in the robe colour (designer's choice).
 - Title **Wizard Batt-Oli**, folder `wizardbattoli/`.
-- Spectators: mostly green robes (~60%), the rest in bright colours; colourful hats, scarves and flags (Oli asked for more colour).
+- Spectators: mostly green robes (~60%), the rest in bright colours; colourful hats, scarves and flags.
 - Oli's wand is **frozen grey and bent 30° in the middle** (enemies: plain wooden wands).
 
 ## Game rules agreed (2026-12-12, for the game step)
