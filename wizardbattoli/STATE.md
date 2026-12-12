@@ -3,18 +3,33 @@
 1-player vs CPU side-view wizard duel (like Taekwondo Master, but with spells). Oli is a wizard in a black robe
 with a blue lining; he beats 7 enemy wizards one after the other (robe colour = level) and wins a golden fox trophy.
 
-**Status (2026-12-12):** assets **approved**; next step is the game. No game yet (no `index.html`, so `build.sh` doesn't
-publish it). Branch `wizard-battoli` (pushed, no PR yet). Checked in headless Chromium only (review page + scripted
-duel checks of every spell and dodge; no errors). Not tried on a phone.
+**Status (2026-12-12):** game **built** (`index.html` + `game.js` + `audio.js` + `cover.svg`), on branch `wizard-battoli`
+with a PR open. Checked in headless Chromium only (phone landscape 844×390 / 667×320 with touch, desktop 1280×720; scripted
+win / lose / trophy / reset / pause flows; simulated duels at every level; no errors). **Not yet tried on a real phone.**
 
-**Next session (build the game):** `index.html` + `game.js` using the shell of the other games (copy from
-`flappyoli/` / `taekwondo/`): splash with outlined title "Wizard Batt-Oli" + `.home-btn`, `cover.svg` (400×260,
-composed from these assets: Oli casting Fulminatrix in the arena), `<meta name="game-order">` after Flappy Oli,
-level ladder (7 robes) -> duel -> golden fox trophy, CPU that gets better by level (casting + blocking, same
-health), touch controls (joystick: walk/jump/duck + 4 spell buttons from `WizSpells.icon`), sound toggle,
-`wizardbattoli:` localStorage keys with a reset button. The duel logic in `Assets.html` (preview script: movement,
-jump, duck, turn, height checks, zap/frizz, blind, block) is the prototype to lift into `game.js`. Then
-`./build.sh`, screenshots at 844×390, 667×320 and desktop, push and open a PR (the user merges).
+## How the game works
+
+- Title (outlined title, `.home-btn`, Play / Continue, New game, sound toggle, reset) → level ladder (7 hats, Oli vs the
+  level's wizard, a new random face per level) → duel → "Next level" / "Try again" → after level 7 the golden fox.
+- One duel per level, no timer, 100 health each. Intro: both bow, "Level N", then "Duel!".
+- Controls: keyboard ← → walk, ↑/Space jump, ↓ duck (hold), T turn, A/S/Z/X (or 1-4) spells, P/Esc pause.
+  Touch: joystick (walk / jump / duck) + 2×2 spell pad (`WizSpells.icon`). On desktop the 4 spell icons sit in a bar at
+  the bottom with their key letters (clickable).
+- A spell pressed while busy is remembered for 0.25 s.
+- **Lumi has an 8 s cooldown** (shown as a dark sweep on its button), otherwise a wizard could keep the other blind forever.
+- **A blocked Lumi doesn't blind** (Defendo stops the light; 20% of the damage still goes through, as for all spells).
+- Electrified wizards (zap, first 0.5 s) can't cast either.
+- The two wizards can't stand inside each other (you can still jump over).
+- CPU (`cpuFor(level)` in `game.js`): from level 1 to the final level it casts more often (every ~3.6 s → ~1.3 s),
+  answers more of Oli's spells (12% → 72%: Defendo, or duck / jump), reacts faster, picks the right dodge height more
+  often, casts low or Vortex-in-a-jump more, uses Lumi from level 2 on, walks faster. Same health at every level.
+  Simulated against a bot that never blocks or dodges: wins level 1 every time, ~40% at levels 3-4, ~0% at 6-7.
+- Saved (`localStorage`, all optional): `wizardbattoli:level` (next level), `wizardbattoli:trophies`, `wizardbattoli:mute`.
+  "Reset progress" clears level + trophies. Leaving to the menu keeps the level ("Continue: Level N").
+- `window.WizGame` exposes the state + `step` for headless checks.
+
+**Ideas / to check next:** try it on a real phone; tune the CPU numbers in `cpuFor` if a level is too hard or
+too easy; maybe a practice mode (pick any level).
 
 ## The brief (from the designer)
 
@@ -63,6 +78,9 @@ jump, duck, turn, height checks, zap/frizz, blind, block) is the prototype to li
 | `assets.js` | `window.WizAssets`: the fighter rig copied from `taekwondo/assets.js` (same pose format, same Oli face), re-dressed: robe + skirt, bell sleeves, black clothes + shoes, pointy hat, wand in the front hand. Looks, opponents, portraits, level hat badges, wizard poses. |
 | `spells.js` | `window.WizSpells`: spell data + effects as primitives (`lightning`, `tornado`, `shield`, `flash`, `blinded`, `sparks`) and round spell button icons. |
 | `arena.js` | `window.WizArena`: round indoor arena (layers `hall`, `stands`, `floor`; `floorY` 446 in a 1200×520 scene), spectators, `trophy()` (golden fox). |
+| `index.html`, `game.js` | The game: shell (screens, HUD, touch controls) + duel engine (lifted from the `Assets.html` prototype) + CPU. |
+| `audio.js` | `window.WizAudio`: synthesised sounds (zap, wind, shield, lumi, hit, block, ko, bell, win, lose, trophy), adapted from `taekwondo/audio.js`. |
+| `cover.svg` | Home-page card: Oli zapping a green-robe wizard in the arena (made from the game's drawings with a throwaway script). |
 | `Assets.html` | Review page: playable duel preview (keyboard: ← → walk, ↑/Space jump, ↓ turn round, A/S/Z/X spells; spell buttons; health bars; "Enemy attacks" toggle to test blocking; enemy level picker; "Oli wins!"), Oli's poses, the 7 enemies, faces, spells, arena, trophy, level ladder. |
 | `fonts/` | Fredoka (copied from taekwondo). |
 

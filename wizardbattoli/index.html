@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="game-order" content="5">
+<title>Wizard Batt-Oli</title>
+<meta name="game-emoji" content="🪄">
+<style>
+  @font-face { font-family: 'Fredoka'; src: url('fonts/Fredoka.ttf') format('truetype'); font-weight: 300 700; font-display: swap; }
+  :root {
+    --ink: #2E2A36; --accent: #2F7BEA; --accent-dark: #1E56B0; --hall: #4A3F70; --red: #E5383B; --gold: #FFD34E;
+    --safe-t: env(safe-area-inset-top, 0px); --safe-r: env(safe-area-inset-right, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px); --safe-l: env(safe-area-inset-left, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden; background: var(--hall);
+    font-family: 'Fredoka', ui-rounded, 'Segoe UI', system-ui, sans-serif; color: var(--ink);
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  #game { position: fixed; left: 0; top: 0; display: block; touch-action: none; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; touch-action: manipulation; }
+  svg { display: block; }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    font-weight: 700; font-size: clamp(16px, 5.4vh, 26px); color: #fff; background: var(--accent); border: 4px solid var(--ink);
+    border-radius: 999px; padding: clamp(3px, 1vh, 8px) clamp(20px, 4.5vh, 40px); cursor: pointer;
+    box-shadow: 0 5px 0 var(--accent-dark); text-shadow: 0 2px 0 var(--accent-dark);
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--accent-dark); }
+  .btn.alt { background: #fff; color: var(--ink); text-shadow: none; box-shadow: 0 5px 0 rgba(46,42,54,.3); }
+  .btn.alt:active { box-shadow: 0 1px 0 rgba(46,42,54,.3); }
+  .btn.red { background: var(--red); box-shadow: 0 5px 0 #A32628; text-shadow: 0 2px 0 #A32628; }
+  .btn.small { font-size: clamp(11px, 3vh, 14px); padding: 1px 12px; box-shadow: none; border-width: 2px; font-weight: 600; }
+  .btn:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
+  .btn.pulse { animation: wob 1.4s ease-in-out infinite; }
+  @keyframes wob { 50% { transform: scale(1.05); } }
+  .row { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 2vh, 18px); flex-wrap: wrap; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1.4vh, 12px); }
+
+  /* ---------- screens ---------- */
+  .screen {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10;
+    padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+    background: rgba(46,42,54,.25); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  }
+  .screen.dim { background: rgba(46,42,54,.5); z-index: 20; }
+  .card {
+    background: rgba(255,255,255,.88); border: 4px solid var(--ink); border-radius: clamp(20px, 6vh, 40px);
+    padding: clamp(8px, 2.6vh, 24px) clamp(14px, 3.5vw, 40px); box-shadow: 0 8px 0 rgba(46,42,54,.35);
+    max-width: 97vw; max-height: 96vh; text-align: center;
+  }
+  h1 {
+    margin: 0; font-size: clamp(28px, 11vh, 62px); line-height: 1; font-weight: 700; color: #4FA0FF; letter-spacing: 1px;
+    /* bright fill + thick dark outline (drawn behind the fill), as in Whack-a-m-Oli */
+    -webkit-text-stroke: clamp(6px, 2vh, 11px) var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 rgba(46,42,54,.3);
+  }
+  h1 .oli { color: var(--gold); }
+  h2 { margin: 0; font-size: clamp(22px, 8vh, 40px); line-height: 1.05; color: var(--accent-dark); }
+  .sub { font-size: clamp(13px, 4vh, 20px); font-weight: 600; color: #5b5566; }
+  .face { width: clamp(60px, 26vh, 150px); height: clamp(60px, 26vh, 150px); flex: none; }
+  .face svg { width: 100%; height: 100%; filter: drop-shadow(0 5px 0 rgba(46,42,54,.25)); }
+  .bob { animation: bob 1.8s ease-in-out infinite; }
+  .bob.d2 { animation-delay: -.9s; }
+  @keyframes bob { 50% { transform: translateY(-6px) rotate(-3deg); } }
+
+  /* legend */
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(2px, .8vh, 6px) clamp(8px, 1.6vw, 16px); font-size: clamp(10px, 3vh, 14px); font-weight: 600; color: var(--ink); }
+  .legend span { white-space: nowrap; }
+  kbd {
+    font: inherit; font-weight: 700; background: #fff; border: 2px solid var(--ink); border-bottom-width: 4px; border-radius: 7px;
+    padding: 0 6px; display: inline-block; min-width: 1.5em; text-align: center;
+  }
+  .touchonly { display: none; }
+  @media (pointer: coarse) { .kbonly { display: none !important; } .touchonly { display: inline !important; } }
+
+  /* title */
+  #title .card { display: flex; align-items: center; gap: clamp(10px, 3vw, 36px); }
+  #title .mid { gap: clamp(4px, 1.3vh, 12px); flex: 1 1 0; min-width: 0; }
+  #titleFox { width: clamp(60px, 24vh, 130px); flex: none; }
+  #titleFox svg { width: 100%; height: auto; filter: drop-shadow(0 5px 0 rgba(46,42,54,.25)); }
+  .iconbtn { display: inline-flex; align-items: center; gap: 6px; }
+  .iconbtn svg { width: 1.3em; height: 1.3em; }
+
+  /* ladder */
+  #ladder .card { display: flex; flex-direction: column; align-items: center; gap: clamp(3px, 1.2vh, 12px); }
+  #hats { display: flex; gap: clamp(2px, 1vw, 10px); justify-content: center; }
+  .hat { width: clamp(36px, 8vw, 72px); text-align: center; font-size: clamp(9px, 2.8vh, 13px); font-weight: 600; position: relative; opacity: .7; }
+  .hat svg { width: 100%; height: auto; }
+  .hat.cur { opacity: 1; transform: scale(1.22); filter: drop-shadow(0 0 6px var(--gold)) drop-shadow(0 0 3px var(--gold)); font-weight: 700; z-index: 1; }
+  .hat.done::after { content: '\2713'; position: absolute; top: -4px; right: 0; color: #178A3A; font-weight: 700; font-size: 1.6em; line-height: 1; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+  .vs { font-size: clamp(22px, 8vh, 40px); font-weight: 700; color: var(--red); -webkit-text-stroke: 2px #fff; paint-order: stroke fill; }
+
+  /* match over */
+  .panel { display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1.4vh, 12px); }
+  #over { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; align-items: flex-start; padding-top: calc(var(--safe-t) + 12vh); z-index: 15; pointer-events: none; }
+  #over .card { pointer-events: auto; background: #fff; animation: drop .35s cubic-bezier(.2, 1.4, .4, 1); }
+  @keyframes drop { from { transform: translateY(-40px) scale(.9); opacity: 0; } }
+
+  /* trophy */
+  #trophy { background: rgba(46,42,54,.55); overflow: hidden; }
+  #trophy .card { position: relative; z-index: 2; display: flex; align-items: center; gap: clamp(8px, 3vw, 32px); }
+  #trophyArt { width: clamp(80px, 46vh, 250px); animation: bob 2s ease-in-out infinite; }
+  #trophyArt svg { width: 100%; height: auto; filter: drop-shadow(0 6px 0 rgba(46,42,54,.25)); }
+  #confetti { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  #confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 3px; border: 2px solid var(--ink); animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(115vh) rotate(720deg); } }
+
+  /* ---------- HUD ---------- */
+  #hud {
+    position: fixed; top: calc(var(--safe-t) + 6px); left: calc(var(--safe-l) + 10px); right: calc(var(--safe-r) + 10px); z-index: 5;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none;
+  }
+  .side { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; max-width: 42vw; }
+  .side.right { flex-direction: row-reverse; }
+  .avatar {
+    position: relative; width: clamp(38px, 13vh, 62px); height: clamp(38px, 13vh, 62px); border-radius: 50%; overflow: hidden; flex: none;
+    background: #BFE6FF; border: 3px solid var(--ink);
+  }
+  .avatar svg { width: 118%; height: 118%; margin: -9% 0 0 -9%; }
+  .meter { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .side.right .meter { align-items: flex-end; }
+  .nm { font-weight: 700; font-size: clamp(11px, 3.4vh, 16px); color: #fff; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; display: flex; align-items: center; gap: 6px; }
+  .nm .bdg { width: clamp(22px, 6vh, 34px); }
+  .bar { height: clamp(14px, 4.6vh, 24px); width: 100%; background: rgba(255,255,255,.85); border: 3px solid var(--ink); border-radius: 999px; overflow: hidden; display: flex; justify-content: flex-start; }
+  .side.right .bar { justify-content: flex-end; }
+  .bar i { display: block; height: 100%; width: 100%; background: #2DC653; border-radius: 999px; transition: width .15s linear, background .2s; }
+  @media (max-height: 450px) {
+    #hud { top: calc(var(--safe-t) + 3px); }
+    .avatar { width: clamp(32px, 11vh, 48px); height: clamp(32px, 11vh, 48px); }
+    .bar { height: clamp(12px, 3.8vh, 18px); }
+    .nm { font-size: clamp(10px, 3vh, 14px); }
+  }
+  .mid { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: none; }
+  #lvl {
+    background: #fff; border: 4px solid var(--ink); border-radius: 16px; padding: 0 12px; font-weight: 700;
+    font-size: clamp(13px, 4.4vh, 20px); white-space: nowrap; box-shadow: 0 4px 0 rgba(46,42,54,.25);
+  }
+  #pauseBtn {
+    pointer-events: auto; width: clamp(30px, 9vh, 42px); height: clamp(30px, 9vh, 42px); border-radius: 50%; padding: 0;
+    background: rgba(255,255,255,.75); border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  #pauseBtn svg { width: 55%; height: 55%; }
+
+  #card {
+    position: fixed; left: 0; right: 0; top: 28%; z-index: 7; text-align: center; pointer-events: none; font-weight: 700;
+    font-size: clamp(40px, 20vh, 110px); line-height: 1; color: #fff; -webkit-text-stroke: clamp(6px, 2vh, 12px) var(--ink); paint-order: stroke fill;
+    text-shadow: 0 8px 0 rgba(46,42,54,.35); opacity: 0;
+  }
+  #card small { display: block; font-size: .32em; margin-top: .15em; -webkit-text-stroke: 5px var(--ink); }
+  #card.show { opacity: 1; animation: cardin .35s cubic-bezier(.2, 1.5, .4, 1); }
+  #card.ko { color: var(--red); } #card.fight { color: var(--gold); } #card.win { color: #4FA0FF; }
+  @keyframes cardin { from { transform: scale(.4); opacity: 0; } }
+
+  /* ---------- rotate notice ---------- */
+  #rotate {
+    position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+    background: var(--hall); color: #fff; text-align: center; padding: 24px; font-size: 26px; font-weight: 700;
+  }
+  #rotate.show { display: flex; }
+  .phone { width: 56px; height: 96px; border: 6px solid var(--ink); border-radius: 14px; background: #fff; position: relative; animation: turn 2.4s ease-in-out infinite; }
+  .phone::after { content: ''; position: absolute; left: 50%; bottom: 6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--accent); }
+  @keyframes turn { 0%, 15% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
+
+  /* ---------- touch controls ---------- */
+  #touch { display: none; }
+  body[data-screen="fight"] #touch { display: block; }
+  body.ended #touch { display: none !important; }
+  #joy { display: none; }
+  @media (pointer: coarse) { #joy { display: block; } }
+  #joy {
+    position: fixed; left: calc(var(--safe-l) + 18px); bottom: calc(var(--safe-b) + 14px); width: 34vh; height: 34vh; min-width: 110px; min-height: 110px;
+    border-radius: 50%; background: rgba(255,255,255,.3); border: 4px solid rgba(46,42,54,.7); touch-action: none; z-index: 8;
+  }
+  #joy::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background:
+    linear-gradient(var(--ink), var(--ink)) center / 3px 70% no-repeat, linear-gradient(var(--ink), var(--ink)) center / 70% 3px no-repeat; opacity: .25; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 44%; height: 44%; margin: -22% 0 0 -22%; border-radius: 50%; background: rgba(255,255,255,.8); border: 4px solid var(--ink); }
+  /* spell buttons: a bar at the bottom (keyboard + mouse), a 2x2 pad bottom right (touch) */
+  #btns {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-b) + 6px); z-index: 8;
+    display: flex; gap: 1.6vh;
+  }
+  .tbtn {
+    position: relative; width: clamp(44px, 10vh, 84px); height: clamp(44px, 10vh, 84px); border-radius: 50%; padding: 0; background: none; border: 0;
+    touch-action: none; cursor: pointer;
+  }
+  .tbtn svg { width: 100%; height: 100%; }
+  .tbtn.down { transform: scale(.9); }
+  .tbtn i { position: absolute; inset: 6%; border-radius: 50%; pointer-events: none; background: conic-gradient(rgba(46,42,54,.65) var(--cd, 0%), transparent 0); }
+  .tbtn b { position: absolute; right: -4px; bottom: -4px; font-size: clamp(10px, 2.6vh, 15px); }
+  .tbtn kbd { padding: 0 4px; }
+  @media (pointer: coarse) {
+    #btns {
+      left: auto; transform: none; right: calc(var(--safe-r) + 14px); bottom: calc(var(--safe-b) + 14px);
+      display: grid; grid-template-columns: repeat(2, 17vh); grid-auto-rows: 17vh; gap: 2vh;
+    }
+    .tbtn { width: 100%; height: 100%; opacity: .85; }
+    .tbtn.down { opacity: 1; }
+  }
+  /* home button (splash only): back to the list of games */
+  .home-btn {
+    position: absolute; top: calc(var(--safe-t, 0px) + 8px); left: calc(var(--safe-l, 0px) + 8px); z-index: 2;
+    width: clamp(40px, 11vh, 54px); height: clamp(40px, 11vh, 54px); border-radius: 50%;
+    background: #fff; border: 3px solid #2E2A36; box-shadow: 0 4px 0 rgba(46,42,54,.3);
+    display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent;
+  }
+  .home-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(46,42,54,.3); }
+  .home-btn:focus-visible { outline: 4px solid #2DC653; outline-offset: 2px; }
+  .home-btn svg { width: 66%; height: 66%; display: block; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+</style>
+</head>
+<body data-screen="title">
+<canvas id="game"></canvas>
+
+<div id="hud" hidden>
+  <div class="side left">
+    <div class="avatar" id="avL"></div>
+    <div class="meter"><div class="nm">Oli</div><div class="bar"><i id="barL"></i></div></div>
+  </div>
+  <div class="mid">
+    <div id="lvl">Level 1</div>
+    <button id="pauseBtn" type="button" aria-label="Pause"><svg viewBox="0 0 20 20"><rect x="3" y="2" width="5" height="16" rx="2" fill="#2E2A36"/><rect x="12" y="2" width="5" height="16" rx="2" fill="#2E2A36"/></svg></button>
+  </div>
+  <div class="side right">
+    <div class="avatar" id="avR"></div>
+    <div class="meter"><div class="nm"><span id="nameR"></span><span class="bdg" id="hatR"></span></div><div class="bar"><i id="barR"></i></div></div>
+  </div>
+</div>
+<div id="card"></div>
+
+<!-- title -->
+<section class="screen" id="title">
+  <a class="home-btn" href="../index.html" aria-label="All games"><svg viewBox="1.5 2 21 19.5" aria-hidden="true"><path d="M5.5 10.5V20h13v-9.5" fill="#FFD34E" stroke="#2E2A36" stroke-width="2" stroke-linejoin="round"/><path d="M10 20v-5.5h4V20" fill="#4A9BE8" stroke="#2E2A36" stroke-width="2" stroke-linejoin="round"/><path d="M2.5 12 12 3.5l9.5 8.5" fill="none" stroke="#FF5C5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <div class="card">
+    <div class="face bob" id="titleOli"></div>
+    <div class="col mid">
+      <h1>Wizard Batt-<span class="oli">Oli</span></h1>
+      <div class="row"><button class="btn pulse" id="btnPlay" type="button">Play</button><button class="btn alt" id="btnRestart" type="button" hidden>New game</button></div>
+      <div class="legend" id="titleLegend"></div>
+      <div class="sub" id="titleInfo"></div>
+      <div class="row sub">
+        <button class="btn alt small iconbtn" id="btnMute" type="button"></button>
+        <button class="btn alt small" id="btnReset" type="button">Reset progress</button>
+      </div>
+    </div>
+    <div class="bob d2" id="titleFox"></div>
+  </div>
+</section>
+
+<!-- level ladder -->
+<section class="screen" id="ladder" hidden>
+  <div class="card">
+    <div id="hats"></div>
+    <h2 id="vsTitle">Level 1</h2>
+    <div class="row">
+      <div class="col"><div class="face" id="ladMe"></div><div class="sub">Oli</div></div>
+      <div class="vs">VS</div>
+      <div class="col"><div class="face" id="ladOpp"></div><div class="sub" id="ladOppName"></div></div>
+    </div>
+    <div class="row"><button class="btn pulse" id="btnDuel" type="button">Duel!</button><button class="btn alt small" id="ladBack" type="button">Back</button></div>
+  </div>
+</section>
+
+<!-- duel over -->
+<section class="screen" id="over" hidden>
+  <div class="card panel">
+    <h2 id="overTitle"></h2>
+    <div class="sub" id="overSub"></div>
+    <div class="row"><button class="btn" id="overMain" type="button"></button><button class="btn alt small" id="overQuit" type="button">Menu</button></div>
+  </div>
+</section>
+
+<!-- trophy -->
+<section class="screen" id="trophy" hidden>
+  <div id="confetti"></div>
+  <div class="card">
+    <div id="trophyArt"></div>
+    <div class="col">
+      <div class="face" id="trophyFace"></div>
+      <h1>Champion <span class="oli">wizard!</span></h1>
+      <div class="sub" id="trophyCount"></div>
+      <button class="btn pulse" id="trophyBtn" type="button">Hooray!</button>
+    </div>
+  </div>
+</section>
+
+<!-- pause / confirm -->
+<section class="screen dim" id="pause" hidden>
+  <div class="card panel"><h2>Paused</h2><div class="row"><button class="btn" id="btnResume" type="button">Resume</button><button class="btn alt" id="btnQuit" type="button">Menu</button></div><div class="legend" id="pauseLegend"></div></div>
+</section>
+<section class="screen dim" id="confirm" hidden>
+  <div class="card panel"><h2 id="confirmTitle">Sure?</h2><div class="row"><button class="btn red" id="confirmYes" type="button">Yes</button><button class="btn" id="confirmNo" type="button">No</button></div></div>
+</section>
+
+<div id="touch">
+  <div id="joy"><div id="knob"></div></div>
+  <div id="btns"></div>
+</div>
+
+<div id="rotate"><div class="phone"></div><div>Turn your phone sideways to play</div></div>
+
+<script src="assets.js"></script>
+<script src="spells.js"></script>
+<script src="arena.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
