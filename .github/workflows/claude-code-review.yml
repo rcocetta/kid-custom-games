@@ -1,6 +1,6 @@
 name: Claude Code Review
 
-# Runs only when asked: comment "@claude review" on a pull request.
+# Runs only when asked: comment "@claude review" or "/claude-review" on a pull request.
 # Only rcocetta can start it; nothing runs automatically when a PR is opened or updated.
 on:
   issue_comment:
@@ -11,7 +11,8 @@ jobs:
     if: |
       github.event.issue.pull_request &&
       github.actor == 'rcocetta' &&
-      startsWith(github.event.comment.body, '@claude review')
+      (startsWith(github.event.comment.body, '@claude review') ||
+       startsWith(github.event.comment.body, '/claude-review'))
 
     runs-on: ubuntu-latest
     permissions:
