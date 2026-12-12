@@ -9,7 +9,8 @@
  *   SPELLS                       data for the 4 spells (name, damage, colours, key; castAt = seconds from the key press
  *                                to the spell leaving the wand; Vortex speed in scene px/s, 30% slower than the first draft)
  *   lightning(a, b, seed, t)     Fulminatrix bolt from point a to point b: dark blue + bright yellow, forks
- *   tornado(x, floorY, h, t)     Vortex: grey + white funnel standing on the floor at x, h tall; t spins it
+ *   tornado(x, floorY, h, t, floating)   Vortex: grey + white funnel with its foot at (x, floorY), h tall; t spins it;
+ *                                floating = no dust (a high tornado flying at head height)
  *   shield(x, y, r, t)           Defendo: light blue bubble wall centred at (x, y), r = half height; t shimmers
  *   flash(x, y, r, t)            Lumi: dash of white light, t 0..1 = grows then fades
  *   blinded(head, r, t)          Lumi after-effect on the enemy: white sparkles circling the eyes
@@ -92,7 +93,7 @@
   }
 
   /** Vortex: grey + white tornado standing at (x, floorY), h tall.  t (seconds) spins the stripes. */
-  function tornado(x, floorY, h, t) {
+  function tornado(x, floorY, h, t, floating) {
     t = t || 0;
     const out = [];
     const top = floorY - h, wTop = h * 0.42, wBot = h * 0.07;
@@ -112,7 +113,7 @@
     for (let i = N - 1; i >= 0; i--) d += ' L' + f1(R[i][0]) + ' ' + f1(R[i][1]);
     d += ' Z';
     // dust cloud at the foot
-    [-1, 1].forEach((s) => out.push({ d: A._ell(x + s * h * 0.12, floorY - 4, h * 0.11, h * 0.05), fill: '#C9CED6', stroke: O, width: 3.5 }));
+    if (!floating) [-1, 1].forEach((s) => out.push({ d: A._ell(x + s * h * 0.12, floorY - 4, h * 0.11, h * 0.05), fill: '#C9CED6', stroke: O, width: 3.5 }));
     out.push({ d, fill: '#B5BAC4', stroke: O, width: 4.5 });
     // spinning stripes: white and darker grey bands that slide around the funnel
     for (let i = 0; i < 9; i++) {

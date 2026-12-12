@@ -63,8 +63,10 @@
 <main>
   <section>
     <h2>🪄 Play with Oli</h2>
-    <p class="note"><b>← →</b> walk · <b>↑</b> or <b>Space</b> jump · <b>↓</b> turn round · <b>A</b> Fulminatrix · <b>S</b> Vortex · <b>Z</b> Defendo (block) · <b>X</b> Lumi.
-      Tick "Enemy attacks" to test Defendo: block just as the spell arrives and you only take 20% of the damage. Jump over the enemy and both turn round.</p>
+    <p class="note"><b>← →</b> walk · <b>↑</b> or <b>Space</b> jump · <b>↓</b> duck (hold) · <b>T</b> turn round · <b>A</b> Fulminatrix · <b>S</b> Vortex · <b>Z</b> Defendo (block) · <b>X</b> Lumi.
+      Tick "Enemy attacks" to test Defendo: block just as the spell arrives and you only take 20% of the damage. Jump over the enemy and both turn round.<br>
+      <b>Height matters:</b> spells fly at the height they were cast. Standing: head height (duck under it). Ducking: low (jump over it).
+      Fulminatrix hits instantly; Vortex flies slowly, high or low. Hold ↓ while casting to cast low.</p>
     <div class="card preview">
       <canvas id="duel" width="1200" height="520"></canvas>
       <div class="controls" id="spellButtons"></div>
@@ -130,11 +132,14 @@
     ['stance', 'Ready', 'normal'], ['windup', 'Charge', 'fierce'], ['cast', 'Cast!', 'fierce'],
     ['shield', 'Defendo', 'fierce'], ['lumi', 'Lumi', 'happy'], ['hurt', 'Hit', 'hurt'],
     ['blind', 'Blinded', 'blind'], ['ko', 'Knocked out', 'ko'], ['win', 'Winner', 'happy'], ['bow', 'Bow', 'normal'],
+    ['duck', 'Duck', 'fierce'], ['jump', 'Jump', 'fierce'],
   ];
   const VB = '-210 -420 440 440';
   $('oliPoses').innerHTML = POSE_LIST.map(([k, name, ex]) =>
     `<div class="card"><div class="stage">${svgOf(A.drawFighter(oli, A.poses[k], { expression: ex }), VB)}</div><h3>${name}</h3><p>${k}</p></div>`).join('') +
     `<div class="card"><div class="stage">${svgOf(A.drawFighter(oli, A.poses.stance, { facing: -1 }), VB)}</div><h3>Facing left</h3><p>mirrored</p></div>` +
+    `<div class="card"><div class="stage">${svgOf(A.xray(oli, A.poses.zap), VB)}</div><h3>Electrified</h3><p>hit by Fulminatrix: flickers</p></div>` +
+    `<div class="card"><div class="stage">${svgOf(A.drawFighter(oli, A.poses.stance, { frizz: 1, expression: 'hurt' }), VB)}</div><h3>Hair on the fritz</h3><p>1 second after the zap</p></div>` +
     `<div class="card"><div class="stage">${svgOf(A.drawFighter(oli, Object.assign({}, A.poses.stance, { turn: 90 }), {}), VB)}</div><h3>Front</h3><p>turn 90</p></div>`;
 
   // ---------- Enemies ----------
@@ -214,7 +219,7 @@
 
   function fighter(look, x, facing) {
     return { look, x, y: 0, vy: 0, facing, hp: 100, act: null, actT: 0, walkT: 0, moving: 0, landT: 9,
-      turnT: 9, hurtT: 9, blindT: 0, ko: false, won: false, done: {} };
+      turnT: 9, hurtT: 9, blindT: 0, zapT: 9, duck: false, duckT: 0, ko: false, won: false, done: {} };
   }
   let hero, foe, fx, labels, enemyAttacks = false, foeTimer = 2;
   function reset() { hero = fighter(A.looks.oli, 330, 1); foe = fighter(enemyLook, 870, -1); fx = []; labels = []; foeTimer = 2; }
@@ -226,44 +231,57 @@
   const inView = () => { const r = cv.getBoundingClientRect(); return r.bottom > 80 && r.top < innerHeight - 80; };
   addEventListener('keydown', (e) => {
     if (!inView() || e.target.tagName === 'SELECT') return;
-    const used = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code) || KEYMAP[e.code];
+    const used = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyT'].includes(e.code) || KEYMAP[e.code];
     if (!used) return;
     e.preventDefault();
     if (e.repeat) return;
     held[e.code] = true;
     if (e.code === 'ArrowUp' || e.code === 'Space') jump(hero);
-    if (e.code === 'ArrowDown') turn(hero);
+    if (e.code === 'KeyT') turn(hero);
     if (KEYMAP[e.code]) cast(hero, KEYMAP[e.code]);
   });
   addEventListener('keyup', (e) => { held[e.code] = false; });
   addEventListener('blur', () => { for (const k in held) held[k] = false; });
 
   function canAct(f) { return !f.ko && !f.won && !f.act && f.hurtT > 0.35 && f.blindT <= 0; }
-  function jump(f) { if (f.y === 0 && !f.ko && !f.won && f.blindT <= 0) { f.vy = JUMP_V; f.landT = 9; } }
+  function jump(f) { if (f.y === 0 && !f.ko && !f.won && f.blindT <= 0 && !f.duck) { f.vy = JUMP_V; f.landT = 9; } }
   function turn(f) { if (f.turnT >= TURN_TIME && !f.ko && !f.won) { f.turnT = 0; f.turnFlipped = false; } }
   function cast(f, k) { if (canAct(f)) { f.act = k; f.actT = 0; f.done = {}; } }
 
   // the other fighter, if it's in front of f (where the wand points)
   const target = (f) => { const o = f === hero ? foe : hero; return (o.x - f.x) * f.facing > 0 ? o : null; };
   const chest = (f) => [f.x, FY + f.y - 120];
-  function hit(f, dmg, color, from) {
+  // the fighter's body from top of the head to the feet (scene y), for height checks
+  function span(f) {
+    const sk = A.skeleton(f.look, poseOf(f, 0), opts(f));
+    return [sk.head[1] - sk.headR, FY + f.y];
+  }
+  // a spell flying at height band [y0, y1] hits f if it overlaps f's body
+  const overlaps = (f, y0, y1) => { const [t, b] = span(f); return y1 > t && y0 < b; };
+  function hit(f, dmg, color, from, zap) {
     if (f.ko) return;
     const blocking = f.act === 'defendo' && f.actT < ACTIONS.defendo.len - 0.1 && (from.x - f.x) * f.facing > 0;
     const d = blocking ? dmg * 0.2 : dmg;
     f.hp = Math.max(0, f.hp - d);
     labels.push({ text: blocking ? `BLOCKED! -${+d.toFixed(1)}` : `-${d}`, x: f.x, y: FY + f.y - 240, color: blocking ? '#8FD8FF' : color, t: 0 });
-    if (!blocking) { f.hurtT = 0; f.act = null; fx.push({ kind: 'sparks', x: chest(f)[0], y: chest(f)[1], color, t: 0 }); }
+    if (!blocking) {
+      f.hurtT = zap ? 9 : 0; f.act = null;
+      if (zap) f.zapT = 0;
+      fx.push({ kind: 'sparks', x: chest(f)[0], y: chest(f)[1], color, t: 0 });
+    }
     if (f.hp <= 0) { f.ko = true; f.act = null; (f === hero ? foe : hero).won = true; setTimeout(reset, 3500); }
   }
 
   function update(f, dt) {
     const other = f === hero ? foe : hero;
-    f.turnT += dt; f.hurtT += dt; f.landT += dt;
+    f.turnT += dt; f.hurtT += dt; f.landT += dt; f.zapT += dt;
+    if (f.duckT > 0) f.duckT -= dt;
+    f.duck = f.y === 0 && !f.ko && !f.won && f.blindT <= 0 && f.zapT > 0.5 && (f === hero ? !!held.ArrowDown : f.duckT > 0);
     if (f.turnT >= TURN_TIME / 2 && !f.turnFlipped && f.turnT < 1) { f.facing = -f.facing; f.turnFlipped = true; }
     if (f.blindT > 0) f.blindT = Math.max(0, f.blindT - dt);
     // walking (Oli: arrow keys; blind wizards stumble about)
     let dir = 0;
-    if (f === hero && !f.ko && !f.won && (!f.act || f.y < 0)) dir = (held.ArrowRight ? 1 : 0) - (held.ArrowLeft ? 1 : 0);
+    if (f === hero && !f.ko && !f.won && !f.duck && f.zapT > 0.5 && (!f.act || f.y < 0)) dir = (held.ArrowRight ? 1 : 0) - (held.ArrowLeft ? 1 : 0);
     if (f.blindT > 0) dir = Math.sin(f.blindT * 3.1) > 0 ? 0.35 : -0.35;
     if (f.hurtT < 0.3) dir = -f.facing * 0.8; // knocked back a little
     f.moving = dir;
@@ -280,14 +298,17 @@
     if (f.act) {
       f.actT += dt;
       const t = f.actT, k = f.act, tg = target(f);
+      // spells fly at the caster's height: ducking = low, otherwise head height (in the air: higher still)
+      const low = f.duck, headY = FY + f.y - 154;
       if (k === 'fulminatrix' && t > SP.fulminatrix.castAt && !f.done.bolt) {
         f.done.bolt = true;
-        fx.push({ kind: 'bolt', owner: f, t: 0, len: 0.6, to: tg ? null : [f.x + f.facing * 1400, FY + f.y - 140] });
-        if (tg) setTimeout(() => hit(tg, SP.fulminatrix.damage, '#FFE53B', f), 60);
+        fx.push({ kind: 'bolt', owner: f, t: 0, len: 0.6, y: low ? FY - 40 : headY, dir: f.facing, endX: null });
       }
       if (k === 'vortex' && t > SP.vortex.castAt && !f.done.tw) {
         f.done.tw = true;
-        fx.push({ kind: 'tornado', owner: f, x: f.x + f.facing * 90, dir: f.facing, t: 0 });
+        // low: rolls on the floor, 100 tall (jump over it); high: floats from head height up (duck under it)
+        const foot = low ? FY + 4 : headY + 20;
+        fx.push({ kind: 'tornado', owner: f, x: f.x + f.facing * 90, dir: f.facing, t: 0, foot, h: low ? 104 : 124, low });
       }
       if (k === 'lumi' && t > 0.3 && !f.done.flash) {
         f.done.flash = true;
@@ -298,11 +319,27 @@
     }
   }
 
+  // an arm action done while ducking: duck legs + body, the arms keep pointing the same way in the world
+  const DUCK_KEYS = ['rot', 'torso', 'head', 'fHip', 'fKnee', 'fAnkle', 'bHip', 'bKnee', 'bAnkle'];
+  function duckWith(a) {
+    const p = Object.assign({}, a), lean = P.duck.torso - (a.torso || 0);
+    DUCK_KEYS.forEach((k) => { p[k] = P.duck[k] || 0; });
+    p.fShoulder = (a.fShoulder || 0) - lean;
+    p.bShoulder = (a.bShoulder || 0) - lean;
+    p.head = Math.max(-60, -lean + (a.head || 0) - 10);
+    return p;
+  }
   function poseOf(f, now) {
     let p;
-    if (f.ko) p = track([[0, P.hurt], [0.4, P.ko]], f.hurtT);
+    if (f.ko) p = track([[0, P.hurt], [0.4, P.ko]], Math.min(f.hurtT, f.zapT));
+    else if (f.zapT < 0.5) { // electrified: stiff and shaking
+      p = Object.assign({}, P.zap);
+      ['fShoulder', 'bShoulder', 'fElbow', 'bElbow', 'torso', 'head'].forEach((k) => { p[k] += (Math.random() - 0.5) * 16; });
+    }
     else if (f.won) p = P.win;
+    else if (f.act && f.duck) p = duckWith(track(ACTIONS[f.act].keys, f.actT));
     else if (f.act) p = track(ACTIONS[f.act].keys, f.actT);
+    else if (f.duck) p = P.duck;
     else if (f.hurtT < 0.5) p = track([[0, P.hurt], [0.3, P.hurt], [0.5, P.stance]], f.hurtT);
     else if (f.blindT > 0) p = P.blind;
     else if (f.y < 0) p = A.lerpPose(P.jump, P.fall, Math.max(0, Math.min(1, (f.vy + 300) / 900)));
@@ -325,9 +362,10 @@
     }
     return p;
   }
-  const exprOf = (f) => f.ko ? 'ko' : f.won ? 'happy' : f.blindT > 0 ? 'blind' : f.hurtT < 0.5 ? 'hurt'
+  const exprOf = (f) => f.ko ? 'ko' : f.zapT < 1.5 ? 'hurt' : f.won ? 'happy' : f.blindT > 0 ? 'blind' : f.hurtT < 0.5 ? 'hurt'
     : f.act === 'lumi' ? 'happy' : f.act ? 'fierce' : f === hero ? 'normal' : 'fierce';
-  const opts = (f) => ({ x: f.x, y: FY, scale: SC, facing: f.facing, expression: exprOf(f) });
+  const opts = (f) => ({ x: f.x, y: FY, scale: SC, facing: f.facing, expression: exprOf(f),
+    frizz: f.zapT < 1.5 ? 1 : f.zapT < 1.65 ? (1.65 - f.zapT) / 0.15 : 0 });
 
   // buttons do the same as the keys
   const buttons = $('spellButtons');
@@ -351,6 +389,8 @@
     text(`${label} ${Math.ceil(f.hp)}`, x + w / 2, y + 22, '#FFFFFF', 24);
   }
 
+  // test hook (headless checks)
+  window.WizPreview = { get hero() { return hero; }, get foe() { return foe; }, cast, jump };
   let last = performance.now() / 1000;
   function frame() {
     const now = performance.now() / 1000, dt = Math.min(0.05, now - last);
@@ -358,7 +398,12 @@
     // enemy (only when "Enemy attacks" is on): casts at Oli now and then
     if (enemyAttacks && !foe.ko && !hero.ko) {
       foeTimer -= dt;
-      if (foeTimer <= 0) { cast(foe, Math.random() < 0.6 ? 'fulminatrix' : 'vortex'); foeTimer = 2.6 + Math.random() * 1.5; }
+      if (foeTimer <= 0 && canAct(foe)) {
+        const k = Math.random() < 0.55 ? 'fulminatrix' : 'vortex';
+        if (Math.random() < 0.45) foe.duckT = ACTIONS[k].len; // sometimes casts low
+        foe.duck = foe.duckT > 0;
+        cast(foe, k); foeTimer = 2.6 + Math.random() * 1.5;
+      }
     }
     update(hero, dt); update(foe, dt);
     ctx.clearRect(0, 0, 1200, 520);
@@ -366,12 +411,22 @@
     const po = poseOf(hero, now), pf = poseOf(foe, now);
     // shadows
     [hero, foe].forEach((f) => { ctx.fillStyle = 'rgba(46,42,54,0.22)'; ctx.beginPath(); ctx.ellipse(f.x, FY + 4, 70 * (1 + f.y / 600), 12, 0, 0, 7); ctx.fill(); });
-    A.drawToCanvas(ctx, A.drawFighter(foe.look, pf, opts(foe)));
-    A.drawToCanvas(ctx, A.drawFighter(hero.look, po, opts(hero)));
+    const paint = (f, p) => {
+      const xr = f.zapT < 0.5 && Math.floor(f.zapT * 14) % 2 === 0; // flicker: skeleton / normal
+      A.drawToCanvas(ctx, xr ? A.xray(f.look, p, opts(f)) : A.drawFighter(f.look, p, opts(f)));
+    };
+    paint(foe, pf); paint(hero, po);
     // effects
     const out = [];
     [hero, foe].forEach((f) => {
       if (f.act === 'defendo') out.push(...S.shield(f.x + f.facing * 115, FY + f.y - 130, 125, now));
+      if (f.zapT < 1.5 && !f.ko) {
+        const sk = A.skeleton(f.look, f === hero ? po : pf, opts(f));
+        for (let i = 0; i < 3; i++) {
+          const a = now * 9 + i * 2.1, r = sk.headR * (1.4 + 0.3 * Math.sin(now * 20 + i));
+          out.push(S.twinkle(sk.head[0] + Math.cos(a) * r, sk.head[1] - sk.headR * 0.4 + Math.sin(a) * r * 0.6, 7 + 3 * Math.sin(now * 30 + i), i % 2 ? '#FFE53B' : '#8FB0FF'));
+        }
+      }
       if (f.blindT > 0) { const sk = A.skeleton(f.look, f === hero ? po : pf, opts(f)); out.push(...S.blinded(sk.head, sk.headR, now)); }
     });
     fx = fx.filter((e) => {
@@ -379,16 +434,21 @@
       const f = e.owner, pose = f === hero ? po : pf;
       if (e.kind === 'bolt') {
         if (e.t > e.len) return false;
-        const tip = A.skeleton(f.look, pose, opts(f)).wandTip, tg = e.to ? null : (f === hero ? foe : hero);
-        out.push(...S.lightning(tip, e.to || [tg.x, FY + tg.y - 130], Math.floor(now * 16), now));
+        const tg = f === hero ? foe : hero;
+        // dangerous for its first 0.25 s: hits the other wizard if he's in front and at that height
+        if (!e.hit && e.t < 0.25 && (tg.x - f.x) * e.dir > 0 && overlaps(tg, e.y - 14, e.y + 14)) {
+          e.hit = true; e.endX = tg.x; hit(tg, SP.fulminatrix.damage, '#FFE53B', f, true);
+        }
+        const tip = A.skeleton(f.look, pose, opts(f)).wandTip;
+        out.push(...S.lightning(tip, [e.endX != null ? e.endX : f.x + e.dir * 1400, e.y], Math.floor(now * 16), now));
         return true;
       }
       if (e.kind === 'tornado') {
         e.x += e.dir * SP.vortex.speed * dt;
         const tg = f === hero ? foe : hero;
-        if (!e.hit && Math.abs(e.x - tg.x) < 50 && tg.y > -110) { e.hit = true; hit(tg, SP.vortex.damage, '#FFFFFF', f); e.t = Math.max(e.t, 5); }
+        if (!e.hit && Math.abs(e.x - tg.x) < 50 && overlaps(tg, e.foot - e.h, e.foot)) { e.hit = true; hit(tg, SP.vortex.damage, '#FFFFFF', f); e.t = Math.max(e.t, 5); }
         if (e.x < -120 || e.x > 1320 || e.t > 5.4) return false;
-        out.push(...S.tornado(e.x, FY + 4, 150, now));
+        out.push(...S.tornado(e.x, e.foot, e.h, now, !e.low));
         return true;
       }
       if (e.kind === 'flash') {

@@ -6,6 +6,7 @@
  * black shirt + trousers, black shoes, a long open robe (colour = level, Oli: black with blue lining),
  * a pointy hat, and a WAND in the front hand (Oli's: frozen grey, bent 30 deg in the middle).  Extra pose key `wand`: wand angle relative to
  * the front forearm (0 = straight on along the forearm, - = tipped up, + = down).  skeleton() also returns
+ * opts.frizz 0..1 = electrified hair (spikes, hat lifted); xray(look, pose, opts) = skeleton flash.
  * `wandTip` (world point where spells come out).  Pose key `armFront` 1 = near arm drawn over the head.  Extra expression: 'blind' (eyes squeezed shut, Lumi).
  *
  * Style = Oli's Scooter Dash (jumpnduck/assets.js): thick #2E2A36 outline (4), outlined round-capped
@@ -360,7 +361,27 @@
   // ---------- Wizard hat (robe colour, band in the lining colour, a star; the tip flops backward) ----------
   // Profile / back of the head: head frame (centre 0,0, radius 44, face toward +x).
   const HAT_CONE = 'M-40 -40 Q-28 -88 -14 -122 Q-24 -138 -50 -144 Q-12 -158 3 -126 Q13 -88 32 -44 Z';
+  // Electrified hair: spikes all round the top of the head (head frame, centre cx,cy, radius R).  fz 0..1 = how wild.
+  function frizzHair(P, L, cx, cy, R, fz) {
+    const pts = [];
+    for (let i = 0; i <= 22; i++) {
+      const a = (-200 + (220 * i) / 22) * RAD;
+      const rr = i % 2 ? R * (1.05 + 0.08 * fz) : R * (1.1 + 0.5 * fz);
+      pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+    }
+    P.shape(poly(pts, true), L.hair.c, SW);
+    P.line(`M${cx - R * 0.6} ${cy - R * 0.9} L${cx - R * 0.8} ${cy - R * 1.35} M${cx + R * 0.1} ${cy - R * 1.1} L${cx + R * 0.15} ${cy - R * 1.5}`, L.hair.hi, 3.5);
+  }
   function drawHatProfile(P, L) {
+    if (L.frizz && !L._lifting) { // hat lifted and tipped by the shock
+      const m = P.m;
+      L._lifting = true;
+      P.m = mul(m, mul(translate(-4, -36 * L.frizz), rotM(-16 * L.frizz)));
+      drawHatProfile(P, L);
+      P.m = m;
+      L._lifting = false;
+      return;
+    }
     const r = L.robe;
     P.shape(HAT_CONE, r.main, SW);
     P.line('M-24 -64 Q-16 -94 -6 -116', r.shade, 6, 0.9);
@@ -372,6 +393,15 @@
   }
   // Front view: portrait frame (head centre 60,56, radius 40).
   function drawHatFront(P, L) {
+    if (L.frizz && !L._lifting) {
+      const m = P.m;
+      L._lifting = true;
+      P.m = mul(m, translate(0, -38 * L.frizz));
+      drawHatFront(P, L);
+      P.m = m;
+      L._lifting = false;
+      return;
+    }
     const r = L.robe;
     P.shape('M22 22 Q36 -24 52 -58 Q42 -76 14 -82 Q56 -96 69 -60 Q84 -22 98 22 Z', r.main, SW);
     P.line('M32 4 Q40 -24 52 -50', r.shade, 6, 0.9);
@@ -392,6 +422,7 @@
       P.shape(h.behind, hc.c, SW);
       if (h.tail) P.line(h.tail, hc.shade, 3.5);
     }
+    if (L.frizz) frizzHair(P, L, 0, 0, 44, L.frizz);
     P.shape(circ(0, 0, 44), s.skin, SW);
     P.shape(h.cap, hc.c, SW);
     if (h.tuft) P.shape(h.tuft, hc.c, SW);
@@ -469,6 +500,7 @@
     const s = L.skin, hc = L.hair, st = L.style;
     P.shape(circ(-42, 8, 9), s.skin, SW);
     P.shape(circ(42, 8, 9), s.skin, SW);
+    if (L.frizz) frizzHair(P, L, 0, 0, 44, L.frizz);
     P.shape(circ(0, 0, 44), s.skin, SW);
     P.shape(HAIR_BACK.base, hc.c, SW);
     P.line('M-30 -30 Q-14 -42 4 -42', hc.hi, 4);
@@ -761,6 +793,7 @@
   function drawFighter(look, pose, opts) {
     opts = opts || {};
     const L = resolveLook(look);
+    L.frizz = opts.frizz || 0;
     const J = solve(L, pose || POSES.stance);
     const G = placement(J, pose, opts);
     const P = Painter();
@@ -801,6 +834,45 @@
     });
     res.wandTip = w(apply(J.fArm.tipM, J.fArm.tipLocal));
     return res;
+  }
+
+  // ---------- X-ray (electrified by Fulminatrix) ----------
+  const XRAY = { body: '#2B48C8', line: '#5C7CFF', bone: '#FFFFFF', socket: '#1B1F4A' };
+  /** xray(look, pose, opts) -> primitives: the fighter flashed electric blue with a white cartoon skeleton on top. */
+  function xray(look, pose, opts) {
+    opts = opts || {};
+    const out = drawFighter(look, pose, Object.assign({}, opts, { expression: 'hurt' })).map((p) => {
+      const q = { d: p.d };
+      if (p.fill) q.fill = p.fill === O ? O : XRAY.body;
+      if (p.stroke) { q.stroke = p.stroke === O ? O : XRAY.line; q.width = p.width; }
+      if (p.opacity != null) q.opacity = p.opacity;
+      return q;
+    });
+    const k = skeleton(look, pose, opts), sc = opts.scale || 1, fc = opts.facing === -1 ? -1 : 1;
+    const seg = (pts, w) => {
+      const d = poly(pts);
+      out.push({ d, stroke: O, width: (w + 5) * sc });
+      out.push({ d, stroke: XRAY.bone, width: w * sc });
+    };
+    const knob = (p, r) => out.push({ d: circ(p[0], p[1], r * sc), fill: XRAY.bone, stroke: O, width: 2.5 * sc });
+    seg([k.neck, k.hip], 9);
+    ['b', 'f'].forEach((s) => {
+      seg([k[s + 'Hip'], k[s + 'Knee'], k[s + 'Ankle'], k[s + 'Toe']], 8);
+      seg([k[s + 'Shoulder'], k[s + 'Elbow'], k[s + 'Wrist']], 7);
+      [k[s + 'Knee'], k[s + 'Elbow'], k[s + 'Fist']].forEach((p) => knob(p, 6));
+    });
+    for (let i = 1; i <= 3; i++) { // ribs across the spine
+      const t = 0.18 + i * 0.16, c = [k.neck[0] + (k.hip[0] - k.neck[0]) * t, k.neck[1] + (k.hip[1] - k.neck[1]) * t];
+      seg([[c[0] - 18 * sc, c[1] + 4 * sc], [c[0], c[1] - 2 * sc], [c[0] + 18 * sc, c[1] + 4 * sc]], 5);
+    }
+    knob(k.hip, 9);
+    const h = k.head, r = k.headR * 0.86; // skull
+    out.push({ d: circ(h[0], h[1], r), fill: XRAY.bone, stroke: O, width: 3.5 * sc });
+    out.push({ d: circ(h[0] + fc * r * 0.18, h[1] - r * 0.02, r * 0.22), fill: XRAY.socket });
+    out.push({ d: circ(h[0] + fc * r * 0.62, h[1] - r * 0.06, r * 0.18), fill: XRAY.socket });
+    out.push({ d: poly([[h[0] + fc * r * 0.1, h[1] + r * 0.55], [h[0] + fc * r * 0.75, h[1] + r * 0.45]]), stroke: XRAY.socket, width: 3 * sc });
+    out.push({ d: `M${f1(h[0] + fc * r * 0.3)} ${f1(h[1] + r * 0.4)} L${f1(h[0] + fc * r * 0.3)} ${f1(h[1] + r * 0.62)} M${f1(h[0] + fc * r * 0.5)} ${f1(h[1] + r * 0.38)} L${f1(h[0] + fc * r * 0.5)} ${f1(h[1] + r * 0.6)}`, stroke: XRAY.socket, width: 2.2 * sc });
+    return out;
   }
 
   // ---------- Output ----------
@@ -906,6 +978,12 @@
     fall: S({ torso: 2, head: -2, fShoulder: 96, fElbow: 30, wand: -10, bShoulder: 50, bElbow: 30, bHand: 1, open: 0.2,
       fHip: 38, fKnee: 30, fAnkle: 20, bHip: -14, bKnee: 40, bAnkle: 10 }),
     land: D({ fHip: 18, fKnee: 34, fAnkle: -16, bHip: 10, bKnee: 34, bAnkle: -14, torso: 8, head: 2, fShoulder: -10, bShoulder: 16 }),
+    // duck: down on the back knee, leaning forward, head low (under a standing Fulminatrix / high Vortex)
+    duck: S({ rot: 0, torso: 66, head: -30, fShoulder: 20, fElbow: 80, wand: -50, bShoulder: -10, bElbow: 70, bHand: 1, open: 0.1,
+      fHip: 120, fKnee: 140, fAnkle: -20, bHip: 10, bKnee: 140, bAnkle: 30 }),
+    // electrified by Fulminatrix: stiff, arms flung out (the game adds the x-ray flicker + jitter)
+    zap: S({ torso: -6, head: -10, fShoulder: 140, fElbow: 12, wand: -30, bShoulder: -130, bElbow: 14, bHand: 1, open: 0.7,
+      fHip: 16, fKnee: 4, fAnkle: 6, bHip: -14, bKnee: 4, bAnkle: -18 }),
     // bow to the opponent before the duel
     bow: S({ torso: 38, head: 20, fShoulder: 20, fElbow: 30, wand: 60, bShoulder: 10, bElbow: 10, bHand: 1, open: 0.2,
       fHip: 6, fKnee: 0, fAnkle: 6, bHip: -6, bKnee: 0, bAnkle: -6 }),
@@ -976,6 +1054,7 @@
     const s = L.skin, hc = L.hair;
     const h = FRONT_HAIR[L.style] || FRONT_HAIR.short;
     if (behind) frontHairBehind(P, L);
+    if (L.frizz) frizzHair(P, L, 60, 56, 40, L.frizz);
     // ears + head
     P.shape(circ(21, 62, 9), s.skin, SW);
     P.shape(circ(99, 62, 9), s.skin, SW);
@@ -1043,8 +1122,9 @@
 
   /** portrait(look, expression) -> front-facing SVG string (viewBox PORTRAIT_VB: head, hat, robe shoulders). */
   const PORTRAIT_VB = '-8 -98 136 222';
-  function portrait(look, expression) {
+  function portrait(look, expression, popts) {
     const L = resolveLook(look);
+    L.frizz = (popts && popts.frizz) || 0;
     const expr = expression || 'normal';
     const P = Painter();
     const s = L.skin, R = L.robe, W = L.wear;
@@ -1081,6 +1161,7 @@
     poses: POSES,
     rigInfo,
     drawFighter,
+    xray,
     skeleton,
     toSvg,
     drawToCanvas,

@@ -33,6 +33,19 @@ so `build.sh` doesn't publish it). Checked in headless Chromium (review page, du
 - **Blind** (Lumi): for 5 s the blinded wizard can't cast and stumbles around.
 - Enemies get tougher by level (same health): they cast better and block more/better.
 
+## Height rules (2026-12-12)
+
+- **Duck** (hold ↓) and **jump** (↑). Spells fly at the height they were cast:
+  standing = head height (duck under it), ducking = low (jump over it), jumping = high.
+- **Fulminatrix**: instant bolt, hits whoever is in front at that height during its first 0.25 s (±14 px band).
+- **Vortex**: two heights. Low (cast while ducking): rolls on the floor, ~100 tall, jump over it.
+  High (cast standing / in the air): floats from about head height up, duck under it.
+- Hit test = the body span from the top of the head (skeleton head − radius, hat ignored) to the feet.
+  Standing top ≈ floor − 180 px, ducking top ≈ floor − 125 px (scale 0.6).
+- **Electrified** (hit by Fulminatrix, not blocked): 0.5 s stiff + shaking, flickering between normal and an x-ray
+  skeleton (`WizAssets.xray`), then 1 s of spiky frizzy hair with the hat lifted (`opts.frizz`) and little sparks.
+- Turning round by hand moved to **T** (↓ is duck now); wizards still turn automatically after a jump-over.
+
 ## Files
 
 | File | What it is |
