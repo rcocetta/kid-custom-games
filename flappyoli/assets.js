@@ -835,14 +835,14 @@
 
   /** Parasol pine standing on the ground, exactly h tall, 120 wide: bendy trunk, wide flat crown on top. */
   function pine(h = 200) {
-    h = Math.max(70, Math.round(h));
+    h = Math.max(50, Math.round(h));
     const w = OBSTACLE_W.pine;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 ${w + 8} ${h + 4}" class="sprite obstacle pine">${umbrellaPine(h)}</svg>`;
   }
 
   /** Snowy mountain peak standing on the ground, exactly h tall, 140 wide. */
   function mountain(h = 200) {
-    h = Math.max(70, Math.round(h));
+    h = Math.max(50, Math.round(h));
     const w = 140, cx = 70, id = `mt${++uid}`;
     const outline =
       `M0 ${h} C8 ${f1(h * 0.55)} ${cx - 30} ${f1(h * 0.28)} ${cx - 9} 9 Q${cx} -3 ${cx + 9} 9 ` +
@@ -889,7 +889,7 @@
   /** Icicles hanging from a snowy ledge at the top of the screen; the longest tip is at y = h. 120 wide. */
   function icicle(h = 160) {
     const ledge = 30;
-    h = Math.max(ledge + 40, Math.round(h));
+    h = Math.max(ledge + 20, Math.round(h));
     const L = h - ledge;
     // [x, half width, tip y]; small ones first (they sit behind)
     const spikes = [
