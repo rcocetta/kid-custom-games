@@ -4,7 +4,7 @@
  *
  * The rig is copied from taekwondo/assets.js (same Oli, same proportions, same pose format) and re-dressed:
  * black shirt + trousers, black shoes, a long open robe (colour = level, Oli: black with blue lining),
- * a hood lying on the shoulders, and a WAND in the front hand.  Extra pose key `wand`: wand angle relative to
+ * a pointy hat, and a WAND in the front hand (Oli's: frozen grey, bent 30 deg in the middle).  Extra pose key `wand`: wand angle relative to
  * the front forearm (0 = straight on along the forearm, - = tipped up, + = down).  skeleton() also returns
  * `wandTip` (world point where spells come out).  Pose key `armFront` 1 = near arm drawn over the head.  Extra expression: 'blind' (eyes squeezed shut, Lumi).
  *
@@ -135,6 +135,8 @@
   // Shirt, trousers and shoes (everyone wears the same black clothes under the robe).
   const CLOTHES = { main: '#45414F', far: '#36333F', fold: '#625D72', shoe: '#3B3744', sole: '#7A7590', shoeHi: '#5E5970' };
   const WAND = { wood: '#8A5A34', dark: '#5E3A1E', tip: '#FFF4C2', band: '#F2C84B' };
+  // Oli's wand: frozen grey, bent 30 deg in the middle (tip bends up).
+  const FROZEN = { main: '#AFBCC9', dark: '#7F8D9C', hi: '#EEF6FB', tip: '#DDF3FF', bend: -30, mid: 30 };
 
   // Opponent ladder, in order (level 1 -> final).
   const LEVELS = [
@@ -148,7 +150,7 @@
   ];
   LEVELS.forEach((l) => { l.color = ROBES[l.key].main; l.shade = ROBES[l.key].fold; });
 
-  Object.assign(C, { skins: SKINS, hair: HAIR, eyes: EYES, robes: ROBES, clothes: CLOTHES, wand: WAND });
+  Object.assign(C, { skins: SKINS, hair: HAIR, eyes: EYES, robes: ROBES, clothes: CLOTHES, wand: WAND, frozenWand: FROZEN });
 
   // ---------- Builds (segment lengths, fighter units) ----------
   const BUILDS = {
@@ -273,7 +275,7 @@
     const eye = EYES[look.eyeColor] || look.eyeColor || EYES.brown;
     const build = BUILDS[look.build] || BUILDS.kid;
     return {
-      look, skin, hair, robe, eye, build, wear: CLOTHES, hat: look.hat !== false,
+      look, skin, hair, robe, eye, build, wear: CLOTHES, hat: look.hat !== false, frozen: look.wand === 'frozen',
       style: look.hairStyle || 'short',
       female: look.gender === 'female',
       almond: look.eyeShape ? look.eyeShape === 'almond' : look.skin === 'eastAsian',
@@ -556,7 +558,14 @@
         shoulder: sh, elbow, wrist, upA, foreA, handM, k, depth,
         fist: apply(handM, [9, 0]), open: g(side + 'Hand') >= 0.5,
       };
-      if (side === 'f') { J.fArm.wand = true; J.fArm.wandM = mul(handM, mul(translate(9, 0), rotM(g('wand')))); }
+      if (side === 'f') {
+        const a = J.fArm;
+        a.wand = true;
+        a.wandM = mul(handM, mul(translate(9, 0), rotM(g('wand'))));
+        a.wandM2 = mul(a.wandM, mul(translate(FROZEN.mid, 0), rotM(FROZEN.bend))); // frozen wand: part after the bend
+        a.tipM = L.frozen ? a.wandM2 : a.wandM;
+        a.tipLocal = L.frozen ? [35, 0] : [66, 0];
+      }
     });
 
     // neck + head
@@ -620,8 +629,7 @@
   const BELL = 'M-10 -13 L6 -21 Q11 -22 11 -17 L11 17 Q11 22 6 21 L-10 13 Z';
   // Wand in its own frame: grip at (0,0) inside the fist, x toward the tip (tip at x = 66).
   const WAND_D = 'M-14 -4.6 L60 -2.4 Q66 -2 66 0 Q66 2 60 2.4 L-14 4.6 Q-18 4.6 -18 0 Q-18 -4.6 -14 -4.6 Z';
-  const WAND_TIP = [66, 0];
-
+  
   function drawLeg(P, L, leg, far, G) {
     const W = L.wear;
     const cloth = far ? W.far : W.main;
@@ -640,8 +648,24 @@
     P.line('M-5 -5 Q2 -1 -3 5', W.fold, 2.5, 0.9);
   }
 
-  function drawWand(P, arm, G) {
+  function drawWand(P, L, arm, G) {
     const wm = mul(G, arm.wandM);
+    if (L.frozen) {
+      const wm2 = mul(G, arm.wandM2), F = FROZEN, m = F.mid;
+      P.group([
+        { d: `M-14 -4.6 L${m} -3.4 L${m} 3.4 L-14 4.6 Q-18 4.6 -18 0 Q-18 -4.6 -14 -4.6 Z`, fill: F.main, m: wm },
+        { d: circ(m, 0, 3.4), fill: F.main, m: wm },
+        { d: 'M0 -3.4 L30 -2.2 Q35 -2 35 0 Q35 2 30 2.2 L0 3.4 Z', fill: F.main, m: wm2 },
+      ]);
+      P.m = wm;
+      P.line(`M-12 -2 L${m - 3} -1.4`, F.hi, 1.8, 0.9);
+      P.line(`M-8 2.6 L${m - 4} 2`, F.dark, 1.6, 0.7);
+      P.m = wm2;
+      P.line('M3 -1.4 L29 -1', F.hi, 1.8, 0.9);
+      P.line('M8 -3.4 L10 -6 M18 -2.8 L19.5 -5', F.hi, 1.6, 0.9); // frost spikes
+      P.shape(ell(33, 0, 4, 3.6), F.tip, 2.5);
+      return;
+    }
     P.m = wm;
     P.shape(WAND_D, WAND.wood, SW);
     P.line('M-10 0 L52 0', WAND.dark, 2, 0.6);
@@ -659,7 +683,7 @@
     const cuff = add(arm.elbow, fdk, B.fore * 0.6);
     const cuffM = mul(G, kFrame(cuff, fd, k));
     const handM = mul(G, arm.handM);
-    if (arm.wand) drawWand(P, arm, G); // behind the fist: the fingers wrap round it
+    if (arm.wand) drawWand(P, L, arm, G); // behind the fist: the fingers wrap round it
     P.m = G;
     P.group([
       { d: poly([cuff, arm.wrist]), stroke: far ? W.far : W.main, w: 12 },
@@ -775,7 +799,7 @@
       res[s + 'Shoulder'] = w(a.shoulder); res[s + 'Elbow'] = w(a.elbow); res[s + 'Wrist'] = w(a.wrist); res[s + 'Fist'] = w(a.fist);
       res[s + 'Hip'] = w(l.hip); res[s + 'Knee'] = w(l.knee); res[s + 'Ankle'] = w(l.ankle); res[s + 'Toe'] = w(l.toe);
     });
-    res.wandTip = w(apply(J.fArm.wandM, WAND_TIP));
+    res.wandTip = w(apply(J.fArm.tipM, J.fArm.tipLocal));
     return res;
   }
 
@@ -892,7 +916,7 @@
 
   // ---------- Looks ----------
   const LOOKS = {
-    oli: { name: 'Oli', skin: 'light', hairStyle: 'oli', hairColor: 'blonde', eyeColor: 'green', gender: 'male', robe: 'oli', build: 'kid' },
+    oli: { name: 'Oli', skin: 'light', hairStyle: 'oli', hairColor: 'blonde', eyeColor: 'green', gender: 'male', robe: 'oli', build: 'kid', wand: 'frozen' },
   };
 
   const NAMES = {

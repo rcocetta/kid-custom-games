@@ -23,6 +23,14 @@ so `build.sh` doesn't publish it). Checked in headless Chromium (review page, du
 - Robe: black with a blue lining / trim. Everyone wears a **pointy hat** in the robe colour (designer's choice).
 - Title **Wizard Batt-Oli**, folder `wizardbattoli/`.
 - Spectators: mostly green robes, a few red / yellow / blue.
+- Oli's wand is **frozen grey and bent 30° in the middle** (enemies: plain wooden wands).
+
+## Game rules agreed (2026-12-12, for the game step)
+
+- Health **100** for everyone, at every level.
+- **Defendo is a block**: pressed as the enemy attacks, you take only 20% of that spell's damage.
+- **Blind** (Lumi): for 5 s the blinded wizard can't cast and stumbles around.
+- Enemies get tougher by level (same health): they cast better and block more/better.
 
 ## Files
 
