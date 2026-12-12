@@ -31,6 +31,7 @@ win / lose / trophy / reset / pause flows; simulated duels at every level; no er
 - Electrified hair: the spikes are drawn instead of the hair cap (`frizzCap` in `assets.js`), so no old hair outline shows.
 - **Lumi has an 8 s cooldown** (shown as a dark sweep on its button), otherwise a wizard could keep the other blind forever.
 - **A blocked Lumi doesn't blind** (Defendo stops the light; 20% of the damage still goes through, as for all spells).
+- **A blocked Fulminatrix stops on the shield**: the bolt ends at the front of the Defendo bubble instead of reaching the wizard.
 - Electrified wizards (zap, first 0.5 s) can't cast either.
 - The two wizards can't stand inside each other (you can still jump over).
 - CPU (`cpuFor(level)` in `game.js`): from level 1 to the final level it casts more often (every ~3.6 s → ~1.3 s),

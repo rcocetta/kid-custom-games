@@ -241,7 +241,13 @@
       if (e.kind === 'bolt') {
         if (e.vortex) { if (!e.vortex.gone) e.endX = e.vortex.x; return e.t <= e.len; }
         if (!e.hit && e.t < 0.25 && (tg.x - f.x) * e.dir > 0 && overlaps(tg, e.y - 14, e.y + 14)) {
-          e.hit = true; e.endX = tg.x; hit(tg, SP.fulminatrix.damage, '#FFE53B', f, 'zap');
+          e.hit = true; e.endX = tg.x;
+          // blocked by Defendo: the bolt stops on the front of the shield (never behind the caster's wand)
+          if (shieldUp(tg) && (f.x - tg.x) * tg.facing > 0) {
+            e.endX = tg.x + tg.facing * 160;
+            if ((e.endX - f.x) * e.dir < 70) e.endX = f.x + e.dir * 70;
+          }
+          hit(tg, SP.fulminatrix.damage, '#FFE53B', f, 'zap');
         }
         return e.t <= e.len;
       }
