@@ -14,10 +14,10 @@
  * Canvas use:  const img = new Image(); img.src = FlappyAssets.toDataUrl(FlappyAssets.oli('up'));
  *
  * ================================ API ================================
- * oli(pose, {strong})     pose: 'up' | 'mid' | 'down' (flap cycle, flapFrames) | 'hurt' | 'gameover'.
- *                         Oli flying upright with strapped-on feathery wings, flapping his arms too.
+ * oli(pose, {strong})     pose: 'up' | 'mid' | 'down' (flap cycle, flapFrames) | 'roll' (on the ground) | 'hurt' | 'gameover'.
+ *                         Oli flying upright with strapped-on feathery wings and roller skates, flapping his arms too.
  *                         All poses share oliViewBox {x:-40, y:-16, w:216, h:252}; body centre ~(100,120).
- *                         strong = muscly power-up look (flap frames only).
+ *                         strong = muscly power-up look (flap frames and roll).
  * pine(h)                ground obstacle: parasol pine (Cap d'Antibes), exactly h tall, 120 wide.
  * mountain(h)             ground obstacle, snowy peak, exactly h tall, 140 wide.
  *                         Ground obstacles: viewBox "-4 -4 (w+8) (h+4)"; bottom edge of the viewBox = ground.
@@ -751,6 +751,12 @@
         sweatDrop(150, 30) + star(40, 18, 8) + star(160, 66, 7),
     },
     // out of hearts: X eyes, droopy wings, dizzy stars, tumbling down
+    // rolling along the promenade on his skates: feet together, wings half open, arms out for balance
+    roll: {
+      wing: 18,
+      arms: [[[94, 120], [112, 130], [130, 126]], [[110, 120], [132, 130], [154, 124]]],
+      legs: [[[92, 162], [84, 186], [76, 208]], [[110, 162], [118, 186], [122, 208]]],
+    },
     gameover: {
       wing: 24,
       arms: [[[94, 120], [76, 110], [60, 100]], [[110, 120], [136, 116], [158, 104]]],
@@ -762,17 +768,30 @@
   const FLAP_FRAMES = ['up', 'mid', 'down'];
   const OLI_VIEWBOX = { x: -40, y: -16, w: 216, h: 252 };
 
-  function dangleLeg(pts, back) {
-    const foot = pts[pts.length - 1];
-    return limb(pts, back ? C.jeansShade : C.jeans, 12) + shoe(foot[0], foot[1] + 2);
+  // Roller skate: the white shoe on a dark plate with two orange wheels. (x, y) as shoe(); wheels' bottom = y + 19.
+  function skate(x, y) {
+    const wheel = (cx) =>
+      `<circle cx="${cx}" cy="${y + 13.5}" r="5.5" fill="${C.wheel}" stroke="${O}" stroke-width="3"/>` +
+      `<circle cx="${cx}" cy="${y + 13.5}" r="1.8" fill="#FFE6CC"/>`;
+    return (
+      `<rect x="${x - 10}" y="${y + 4}" width="27" height="6" rx="3" fill="#3A3F4A" stroke="${O}" stroke-width="3"/>` +
+      wheel(x - 4) + wheel(x + 11) +
+      shoe(x, y)
+    );
   }
 
-  /** Oli flying with strapped-on wings. pose: 'up' | 'mid' | 'down' (flap cycle) | 'hurt' | 'gameover'.
+  function dangleLeg(pts, back) {
+    const foot = pts[pts.length - 1];
+    return limb(pts, back ? C.jeansShade : C.jeans, 12) + skate(foot[0], foot[1] + 2);
+  }
+
+  /** Oli flying with strapped-on wings and roller skates. pose: 'up' | 'mid' | 'down' (flap cycle) | 'roll'
+   *  (on the ground, wheels at sprite y ~229) | 'hurt' | 'gameover'.
    *  opts.strong = true -> muscly power-up look (flap poses only). All poses share OLI_VIEWBOX;
    *  his body centre is about (100, 120). Returns an SVG string. */
   function oli(pose = 'mid', opts = {}) {
     const p = FLY[pose] || FLY.mid;
-    const flap = FLAP_FRAMES.includes(pose);
+    const flap = FLAP_FRAMES.includes(pose) || pose === 'roll';
     const strong = !!opts.strong && flap;
     const face = pose === 'hurt' ? 'hurt' : pose === 'gameover' ? 'ko' : strong ? 'strong' : 'happy';
     const [backArm, frontArm] = p.arms;

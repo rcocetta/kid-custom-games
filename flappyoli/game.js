@@ -13,7 +13,7 @@
   const OLI_X = 150;             // Oli's x on screen (world units from the left edge)
   const OLI_S = 0.36;            // world units per Oli sprite unit
   const GRAVITY = 1250, FLAP_V = -400, MAX_FALL = 560;
-  const GROUND_BOUNCE_V = -300;  // touching the ground: a soft bounce, no heart lost
+  const FLOOR_Y = GROUND_Y - 39; // Oli's centre when his skate wheels touch the promenade (rolling costs no heart)
   const SPEED_START = 150, SPEED_ACCEL = 1.2, SPEED_MAX = 230, ATTRACT_SPEED = 90;
   const SCORE_PER_UNIT = 0.05, FOOD_POINTS = 100, BOOK_POINTS = 200, BOOK_EVERY = 5;
   const HEARTS = 5, INVULN = 1.6, HURT_TIME = 0.5, KNOCK_V = -220;
@@ -79,13 +79,13 @@
     let t = 0, camX = 0, speed = ATTRACT_SPEED, dist = 0, bonus = 0;
     let best = opts.best || 0, newBest = false;
     let events = [];
-    const oli = { y: 170, vy: 0, flapT: 1, hurtT: 0, inv: 0, strongT: 0, tilt: 0, groundT: 0 };
+    const oli = { y: 170, vy: 0, flapT: 1, hurtT: 0, inv: 0, strongT: 0, tilt: 0, groundT: 0, onGround: false };
     let hearts = HEARTS, obstacles = [], foods = [], parts = [], pops = [];
     let slot = 0, nextX = 0, lastCenter = 176, foodAt = 0, eaten = 0;
 
     function reset() {
       t = 0; camX = 0; dist = 0; bonus = 0; newBest = false; speed = SPEED_START;
-      Object.assign(oli, { y: 170, vy: 0, flapT: 1, hurtT: 0, inv: 0, strongT: 0, tilt: 0, groundT: 0 });
+      Object.assign(oli, { y: 170, vy: 0, flapT: 1, hurtT: 0, inv: 0, strongT: 0, tilt: 0, groundT: 0, onGround: false });
       hearts = HEARTS; obstacles = []; foods = []; parts = []; pops = [];
       slot = 0; lastCenter = 176; eaten = 0;
       nextX = viewW + 80;                                // first obstacle comes in from the right
@@ -231,13 +231,10 @@
       oli.vy = Math.min(MAX_FALL, oli.vy + GRAVITY * dt);
       oli.y += oli.vy * dt;
       if (oli.y < 46) { oli.y = 46; oli.vy = Math.max(0, oli.vy); }
-      const floor = GROUND_Y - 34;
-      if (oli.y > floor) {
-        oli.y = floor;
-        if (state === 'playing') { oli.vy = GROUND_BOUNCE_V; events.push({ type: 'bounce' }); }
-        else oli.vy = 0;
-      }
-      oli.tilt = state === 'falling' ? oli.tilt + dt * (oli.y >= floor ? 0 : 5) : clamp(oli.vy / 900, -0.35, 0.6);
+      const floor = FLOOR_Y;
+      oli.onGround = oli.y >= floor;
+      if (oli.onGround) { oli.y = floor; oli.vy = 0; }   // lands on his roller skates and rolls along
+      oli.tilt = state === 'falling' ? oli.tilt + dt * (oli.onGround ? 0 : 5) : oli.onGround ? 0 : clamp(oli.vy / 900, -0.35, 0.6);
 
       if (state === 'playing') {
         if (!oli.inv) for (const o of obstacles) { if (oliCircles().some((c) => hits(o, c))) { bump(); break; } }
@@ -286,6 +283,7 @@
     function pose() {
       if (state === 'falling' || state === 'over') return 'gameover';
       if (oli.hurtT > 0) return 'hurt';
+      if (oli.onGround && oli.flapT >= 0.33) return 'roll';
       if (oli.flapT < 0.33) return ['down', 'mid', 'up', 'mid'][Math.min(3, Math.floor((oli.flapT / 0.33) * 4))];
       return 'mid';
     }
@@ -327,7 +325,7 @@
       const blink = oli.inv > 0 && oli.hurtT <= 0 && Math.floor(t * 12) % 2;
       if (!blink) {
         const p = pose();
-        const strong = oli.strongT > 0 && ['up', 'mid', 'down'].includes(p) && !(oli.strongT < 0.6 && Math.floor(t * 10) % 2);
+        const strong = oli.strongT > 0 && ['up', 'mid', 'down', 'roll'].includes(p) && !(oli.strongT < 0.6 && Math.floor(t * 10) % 2);
         const vb = img.oliViewBox;
         ctx.save();
         ctx.translate(OLI_X, oli.y);
@@ -394,7 +392,7 @@
       }));
     };
     for (const p of A.oliPoses) load('oli-' + p, A.oli(p), 2.5);
-    for (const p of A.flapFrames) load('oliS-' + p, A.oli(p, { strong: true }), 2.5);
+    for (const p of [...A.flapFrames, 'roll']) load('oliS-' + p, A.oli(p, { strong: true }), 2.5);
     for (let h = MIN_H; h <= MAX_H; h += STEP) {
       load('pine' + h, A.pine(h)); load('mountain' + h, A.mountain(h)); load('icicle' + h, A.icicle(h));
     }
