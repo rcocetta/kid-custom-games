@@ -48,7 +48,7 @@ Antibes seafront with strapped-on feathery wings, avoiding parasol pines / mount
 - **Controls:** Space / ↑ / W / Enter, or a tap anywhere (the home button and "Reset best score" are ignored).
 - **Physics:** `GRAVITY 1250`, `FLAP_V -400`, `MAX_FALL 560`. Top of the screen: he just stops. Ground: he wears
   **roller skates** (user's idea) and skates along the promenade, alternating the `rollA`/`rollB` stride frames (`FLOOR_Y`), **no heart lost**.
-- **Speed:** 150 units/s, +1.2/s, max 230. Score = distance × 0.05 + food 100 + book 200 (every 5th collectible).
+- **Speed:** 150 units/s, +1.8/s, max 800. Score = distance × 0.05 + food 100 + book 200 (every 5th collectible).
 - **Difficulty by obstacle slot k** (made harder sooner on 2026-12-12: the start was too long and too easy):
   k < 6 (`EASY_SLOTS`): one obstacle at a time, 60–170 tall and growing (sky is 352), top or bottom, the first one
   always at the bottom. k < 16 (`STAGGER_SLOTS`): icicle + pine/mountain staggered (horizontal offset 200 -> 90,

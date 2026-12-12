@@ -14,7 +14,7 @@
   const OLI_S = 0.36;            // world units per Oli sprite unit
   const GRAVITY = 1250, FLAP_V = -400, MAX_FALL = 560;
   const FLOOR_Y = GROUND_Y - 40; // Oli's centre when his skate wheels touch the promenade (skating costs no heart)
-  const SPEED_START = 150, SPEED_ACCEL = 1.2, SPEED_MAX = 230, ATTRACT_SPEED = 90;
+  const SPEED_START = 150, SPEED_ACCEL = 1.8, SPEED_MAX = 800, ATTRACT_SPEED = 90;
   const SCORE_PER_UNIT = 0.05, FOOD_POINTS = 100, BOOK_POINTS = 200, BOOK_EVERY = 5;
   const HEARTS = 5, INVULN = 1.6, HURT_TIME = 0.5, KNOCK_V = -220;
   const STRONG_TIME = 3;         // muscly look after eating (visual only; 0 turns it off)
@@ -365,6 +365,7 @@
       ready() { reset(); state = 'ready'; },      // after Play: hover until the first flap
       get state() { return state; },
       get score() { return score(); },
+      get speed() { return speed; },
       get best() { return best; }, set best(v) { best = v; },
       get newBest() { return newBest; },
       get hearts() { return hearts; },
@@ -418,7 +419,7 @@
     const canvas = $('game'), ctx = canvas.getContext('2d');
     const body = document.body;
     const el = {
-      score: $('score'), slot: $('avatarSlot'), hearts: $('hearts'), hud: $('hud'),
+      score: $('score'), speed: $('speed'), slot: $('avatarSlot'), hearts: $('hearts'), hud: $('hud'),
       splash: $('splash'), oli: $('splashOli'), play: $('playBtn'), splashBest: $('splashBest'), reset: $('resetBest'),
       over: $('over'), overScore: $('overScore'), overBest: $('overBest'), overNew: $('overNew'), again: $('againBtn'),
       rotate: $('rotate'),
@@ -431,7 +432,7 @@
     const game = createGame({ best: readBest() });
     let images = null;
     let phase = 'loading';           // loading | splash | playing | over
-    let paused = false, last = performance.now(), overAt = 0, shownScore = -1, shownHearts = -1;
+    let paused = false, last = performance.now(), overAt = 0, shownScore = -1, shownSpeed = -1, shownHearts = -1;
     let flapQueued = false;
 
     function setPhase(p) { phase = p; body.dataset.phase = p; }
@@ -551,6 +552,8 @@
       }
       const sc = game.score;
       if (sc !== shownScore) { shownScore = sc; el.score.textContent = sc; }
+      const sp = Math.round(game.speed);
+      if (sp !== shownSpeed) { shownSpeed = sp; el.speed.textContent = 'speed ' + sp; }
       if (game.hearts !== shownHearts) { shownHearts = game.hearts; drawHearts(Math.max(0, shownHearts)); }
       const scale = canvas.height / H;
       ctx.setTransform(scale, 0, 0, scale, 0, 0);

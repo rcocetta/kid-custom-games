@@ -46,6 +46,8 @@
   #avatarSlot svg { width: 118%; height: 118%; margin: -9% 0 0 -9%; display: block; }
   #score { font-size: clamp(22px, 7vh, 32px); font-weight: 700; min-width: 3ch; font-variant-numeric: tabular-nums; display: inline-block; }
   #score.pop { animation: pop .3s; }
+  .score-col { display: flex; flex-direction: column; line-height: 1; }
+  #speed { font-size: clamp(11px, 3.5vh, 15px); font-weight: 600; opacity: .7; font-variant-numeric: tabular-nums; margin-top: 2px; }
   @keyframes pop { 50% { transform: scale(1.3); color: var(--accent); } }
   #hearts { padding: 4px 10px; gap: 4px; }
   #hearts svg { width: clamp(24px, 8vh, 38px); height: auto; display: block; }
@@ -149,7 +151,7 @@
 <canvas id="game"></canvas>
 
 <div id="hud">
-  <div class="pill score"><div id="avatarSlot"></div><span id="score">0</span></div>
+  <div class="pill score"><div id="avatarSlot"></div><div class="score-col"><span id="score">0</span><span id="speed">speed 150</span></div></div>
   <div class="pill" id="hearts" aria-label="Hearts left"></div>
 </div>
 
