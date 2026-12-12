@@ -151,12 +151,13 @@
     up: ['Wings up', 'Arms up too: he flaps like a bird'],
     mid: ['Wings level', 'Gliding / falling frame'],
     down: ['Wings down', 'The push that lifts him up'],
-    roll: ['Rolling', 'On the ground: rolls along on his roller skates'],
+    rollA: ['Skating 1', 'On the ground: skates along, one foot pushing'],
+    rollB: ['Skating 2', 'Other foot pushes (alternates with Skating 1)'],
     hurt: ['Hurt', 'Bumped an obstacle: OUCH, feathers fly, loses a heart'],
     gameover: ['Out of hearts', 'Dizzy, X eyes, tumbles down'],
   };
   for (const p of A.oliPoses) card('oli-grid', A.oli(p), poseInfo[p][0], poseInfo[p][1], { cls: 'oli-card' });
-  for (const p of [...A.flapFrames, 'roll']) card('strong-grid', A.oli(p, { strong: true }), `Strong · ${p}`, 'After eating well (only if it does not get in the way)', { cls: 'oli-card' });
+  for (const p of [...A.flapFrames, ...A.skateFrames]) card('strong-grid', A.oli(p, { strong: true }), `Strong · ${p}`, 'After eating well (only if it does not get in the way)', { cls: 'oli-card' });
 
   // Obstacles: drawn at exact heights; card shows a short and a tall one side by side, same scale
   const S = 0.62;

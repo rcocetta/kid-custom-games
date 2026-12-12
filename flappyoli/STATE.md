@@ -31,8 +31,8 @@ Antibes seafront with strapped-on feathery wings, avoiding parasol pines / mount
 
 ## Asset notes
 
-- `oli(pose)`: `up`/`mid`/`down` flap frames (arms flap with the wings), `roll` (on the ground), `hurt`, `gameover`;
-  `{strong: true}` for flap frames and roll. Roller skates on every pose (`skate()`: shoe on a plate, two orange wheels).
+- `oli(pose)`: `up`/`mid`/`down` flap frames (arms flap with the wings), `rollA`/`rollB` (skating strides on the ground, `skateFrames`), `hurt`, `gameover`;
+  `{strong: true}` for flap and skate frames. Roller skates on every pose (`skate()`: shoe on a plate, two orange wheels).
   Shared viewBox `oliViewBox` (-40 -16 216 252), body centre ~(100,120). Rotate on the canvas by vertical speed.
 - Obstacles are generated at an exact height `h` (`pine(h)` = parasol pine, `mountain(h)`, `icicle(h)`); bottom of the
   viewBox = ground for ground obstacles, top = top of the screen for icicles. Cache images per rounded height.
@@ -46,7 +46,7 @@ Antibes seafront with strapped-on feathery wings, avoiding parasol pines / mount
   Portrait shows a rotate notice and pauses; also paused when the tab is hidden. No pause button, no sound (yet).
 - **Controls:** Space / ↑ / W / Enter, or a tap anywhere (the home button and "Reset best score" are ignored).
 - **Physics:** `GRAVITY 1250`, `FLAP_V -400`, `MAX_FALL 560`. Top of the screen: he just stops. Ground: he wears
-  **roller skates** (user's idea) and rolls along the promenade in the `roll` pose (`FLOOR_Y`), **no heart lost**.
+  **roller skates** (user's idea) and skates along the promenade, alternating the `rollA`/`rollB` stride frames (`FLOOR_Y`), **no heart lost**.
 - **Speed:** 150 units/s, +1.2/s, max 230. Score = distance × 0.05 + food 100 + book 200 (every 5th collectible).
 - **Difficulty by obstacle slot k:** k < 10 (`EASY_SLOTS`): one short obstacle at a time, 50–125 tall (sky is 352),
   top or bottom, the first one always at the bottom. k < 24 (`STAGGER_SLOTS`): icicle + pine/mountain staggered

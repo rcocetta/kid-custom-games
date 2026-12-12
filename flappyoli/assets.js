@@ -14,10 +14,10 @@
  * Canvas use:  const img = new Image(); img.src = FlappyAssets.toDataUrl(FlappyAssets.oli('up'));
  *
  * ================================ API ================================
- * oli(pose, {strong})     pose: 'up' | 'mid' | 'down' (flap cycle, flapFrames) | 'roll' (on the ground) | 'hurt' | 'gameover'.
+ * oli(pose, {strong})     pose: 'up' | 'mid' | 'down' (flap cycle, flapFrames) | 'rollA' / 'rollB' (skating on the ground, skateFrames) | 'hurt' | 'gameover'.
  *                         Oli flying upright with strapped-on feathery wings and roller skates, flapping his arms too.
  *                         All poses share oliViewBox {x:-40, y:-16, w:216, h:252}; body centre ~(100,120).
- *                         strong = muscly power-up look (flap frames and roll).
+ *                         strong = muscly power-up look (flap and skate frames).
  * pine(h)                ground obstacle: parasol pine (Cap d'Antibes), exactly h tall, 120 wide.
  * mountain(h)             ground obstacle, snowy peak, exactly h tall, 140 wide.
  *                         Ground obstacles: viewBox "-4 -4 (w+8) (h+4)"; bottom edge of the viewBox = ground.
@@ -751,11 +751,19 @@
         sweatDrop(150, 30) + star(40, 18, 8) + star(160, 66, 7),
     },
     // out of hearts: X eyes, droopy wings, dizzy stars, tumbling down
-    // rolling along the promenade on his skates: feet together, wings half open, arms out for balance
-    roll: {
-      wing: 18,
-      arms: [[[94, 120], [112, 130], [130, 126]], [[110, 120], [132, 130], [154, 124]]],
-      legs: [[[92, 162], [84, 186], [76, 208]], [[110, 162], [118, 186], [122, 208]]],
+    // skating along the promenade: two stride frames (alternate them), leaning forward, one skate pushing back,
+    // arms swinging, wings half open
+    rollA: {
+      wing: 18, tilt: 10,
+      arms: [[[94, 120], [112, 136], [132, 140]], [[110, 120], [100, 142], [84, 152]]],
+      legs: [[[92, 162], [72, 182], [50, 194]], [[110, 162], [122, 186], [118, 208]]],
+      extra: speedLines,
+    },
+    rollB: {
+      wing: 14, tilt: 10,
+      arms: [[[94, 120], [84, 142], [70, 150]], [[110, 120], [130, 136], [150, 140]]],
+      legs: [[[92, 162], [100, 186], [98, 208]], [[110, 162], [88, 182], [66, 196]]],
+      extra: speedLines,
     },
     gameover: {
       wing: 24,
@@ -766,6 +774,11 @@
     },
   };
   const FLAP_FRAMES = ['up', 'mid', 'down'];
+  const SKATE_FRAMES = ['rollA', 'rollB'];
+  function speedLines() {
+    return `<path d="M18 214 L-14 214 M26 226 L-4 226 M10 202 L-12 202" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.9"/>` +
+      `<path d="M18 214 L-14 214 M26 226 L-4 226 M10 202 L-12 202" stroke="#8FB8D8" stroke-width="2" stroke-linecap="round"/>`;
+  }
   const OLI_VIEWBOX = { x: -40, y: -16, w: 216, h: 252 };
 
   // Roller skate: the white shoe on a dark plate with two orange wheels. (x, y) as shoe(); wheels' bottom = y + 19.
@@ -785,13 +798,13 @@
     return limb(pts, back ? C.jeansShade : C.jeans, 12) + skate(foot[0], foot[1] + 2);
   }
 
-  /** Oli flying with strapped-on wings and roller skates. pose: 'up' | 'mid' | 'down' (flap cycle) | 'roll'
-   *  (on the ground, wheels at sprite y ~229) | 'hurt' | 'gameover'.
+  /** Oli flying with strapped-on wings and roller skates. pose: 'up' | 'mid' | 'down' (flap cycle) | 'rollA' / 'rollB'
+   *  (skating stride on the ground, wheels at sprite y ~231) | 'hurt' | 'gameover'.
    *  opts.strong = true -> muscly power-up look (flap poses only). All poses share OLI_VIEWBOX;
    *  his body centre is about (100, 120). Returns an SVG string. */
   function oli(pose = 'mid', opts = {}) {
     const p = FLY[pose] || FLY.mid;
-    const flap = FLAP_FRAMES.includes(pose) || pose === 'roll';
+    const flap = FLAP_FRAMES.includes(pose) || SKATE_FRAMES.includes(pose);
     const strong = !!opts.strong && flap;
     const face = pose === 'hurt' ? 'hurt' : pose === 'gameover' ? 'ko' : strong ? 'strong' : 'happy';
     const [backArm, frontArm] = p.arms;
@@ -984,6 +997,7 @@
     oli,
     oliPoses: Object.keys(FLY),
     flapFrames: FLAP_FRAMES,
+    skateFrames: SKATE_FRAMES,
     oliViewBox: OLI_VIEWBOX,
     kidFace,
     pine,
