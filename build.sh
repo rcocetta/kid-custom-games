@@ -42,7 +42,7 @@ get_emoji() {
 get_order() {
   tr -d '\r' < "$1" | tr '\n' ' ' \
     | { grep -o '<meta[^>]*name="game-order"[^>]*>' || true; } | head -n 1 \
-    | sed -e 's/.*content="\([0-9]*\)".*/\1/'
+    | sed -n -e "s/.*content=[\"']\([^\"']*\)[\"'].*/\1/p"
 }
 
 # Print the text of the first <title> in an HTML file, whitespace-trimmed.
@@ -64,13 +64,21 @@ for dir in */; do
 done
 # Card order: <meta name="game-order" content="N"> (lowest first); games without one come last, by name.
 if [[ ${#games[@]} -gt 0 ]]; then
+  # Keys are built here, not in the subshell below, so a bad value stops the build.
+  keyed=""
+  for name in "${games[@]}"; do
+    order="$(get_order "$name/index.html")"
+    if [[ -z "$order" ]]; then
+      order=999999
+    elif [[ ! "$order" =~ ^[0-9]{1,6}$ ]]; then
+      echo "build.sh: $name/index.html: game-order must be a whole number (0-999999), got: $order" >&2
+      exit 1
+    fi
+    printf -v line '%06d|%s\n' "$((10#$order))" "$name"
+    keyed+="$line"
+  done
   sorted=()
-  while IFS= read -r line; do sorted+=("${line#*|}"); done < <(
-    for name in "${games[@]}"; do
-      order="$(get_order "$name/index.html")"
-      printf '%06d|%s\n' "${order:-999999}" "$name"
-    done | LC_ALL=C sort
-  )
+  while IFS= read -r line; do sorted+=("${line#*|}"); done < <(printf '%s' "$keyed" | LC_ALL=C sort)
   games=("${sorted[@]}")
 fi
 

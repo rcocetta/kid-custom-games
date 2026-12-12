@@ -508,6 +508,9 @@
     const FLAP_KEYS = new Set(['Space', 'ArrowUp', 'KeyW', 'Enter']);
     window.addEventListener('keydown', (e) => {
       if (!FLAP_KEYS.has(e.code)) return;
+      // Let Enter/Space work normally on the focused home button and reset button.
+      const t = e.target;
+      if (t.closest && (t.closest('#resetBest') || t.closest('.home-btn'))) return;
       e.preventDefault();
       if (e.repeat) return;
       if (phase === 'splash') { startPlay(); return; }
