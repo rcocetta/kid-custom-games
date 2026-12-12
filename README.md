@@ -14,6 +14,7 @@ private games site on GitHub Pages that your kid can install on a phone or table
 | 🛴 **[jumpnduck](jumpnduck/)** | Endless runner. Ride a scooter along the seafront, jump over obstacles, duck under seagulls and grab food for points. **Keys:** Space/↑ to jump, ↓ to duck. **Touch:** tap the top half to jump, hold the bottom half to duck. |
 | 🥋 **[taekwondo](taekwondo/)** | One-player taekwondo against the computer. *Tournament*: work up the belts from white to black, best of 3 rounds. *Practice*: pick the opponent's belt, with no damage and no timer. **Keys:** arrows to move, A/S to punch, Z/X to kick, hold back to block. **Touch:** joystick plus attack buttons. |
 | 🔨 **[whackamoli](whackamoli/)** | Arcade. Ride a cable-car gondola over a field and throw hammers at the moles before they eat your food. Five lives, and it speeds up every 1000 points. **Keys:** ←/→ or A/D to move, Space to throw, P/Esc to pause, M to mute. **Touch:** drag to move, tap to throw (landscape only). |
+| 🪽 **[flappyoli](flappyoli/)** | Tap to flap. Fly with strapped-on wings over the seafront, between pine trees and mountains below and icicles above. The obstacles start small and single, then come in pairs that get closer. Bumping costs one of five hearts. Food and books give bonus points. **Keys:** Space/↑ to flap. **Touch:** tap anywhere (landscape only). |
 
 Each game has a `STATE.md` describing how it works and what's left to do.
 
@@ -65,17 +66,17 @@ open jumpnduck/index.html      # or just double-click it
 
 The easiest wins, roughly in order:
 
-| What | jumpnduck | taekwondo | whackamoli |
-|------|-----------|-----------|------------|
-| Game title (also used on the home page) | `<title>` and `<h1>` in `index.html` | `<title>` and `<h1>` in `index.html` | `<title>` and `<h1>` in `index.html` |
-| Home-page picture | `cover.svg` (see [Home-page cover](#home-page-cover)) | `cover.svg` | `cover.svg` |
-| The player character | `kid`, `kidDuck`, `head`, `kidFace` drawings in `assets.js` | `LOOKS` in `assets.js` (name, skin, hair, gi, belt, build) | `oli(pose, facing)` and `kidFace` in `assets.js` |
-| Opponents | – | `NAMES` and the opponent generator in `assets.js`, belt names in `cpu.js` | mole frames in `field.js` |
-| Things to grab / protect | food drawings in `assets.js` | – | the foods (carrot, broccoli, steak) in `field.js` |
-| Scenery | background drawings in `assets.js` (boats, old town, landmarks, sun…) | `arena.js` | background, cable and pylons in `assets.js`, grass and mounds in `field.js` |
-| Colours | palette at the top of `assets.js`, page colours in the `:root` CSS of `index.html` | CSS variables in `index.html`, palettes and `GIS` (gi colours) in `assets.js` | CSS in `index.html`, colours inside the drawings |
-| Difficulty | constants at the top of `game.js` (`SPEED_START`, `SPEED_MAX`, `JUMP_V`, `GRAVITY`, `MIN_GAP`, …) | `HARDER` in `cpu.js`, move speeds and damage in `moves.js` | constants at the top of `game.js` (`SPAWN_BASE`, `MOLE_SPEED`, `GONDOLA_SPEED`, `THROW_COOLDOWN`, …) |
-| Sounds | – (silent) | `audio.js` | `audio.js` |
+| What | jumpnduck | taekwondo | whackamoli | flappyoli |
+|------|-----------|-----------|------------|-----------|
+| Game title (also used on the home page) | `<title>` and `<h1>` in `index.html` | `<title>` and `<h1>` in `index.html` | `<title>` and `<h1>` in `index.html` | `<title>` and `<h1>` in `index.html` |
+| Home-page picture | `cover.svg` (see [Home-page cover](#home-page-cover)) | `cover.svg` | `cover.svg` | `cover.svg` |
+| The player character | `kid`, `kidDuck`, `head`, `kidFace` drawings in `assets.js` | `LOOKS` in `assets.js` (name, skin, hair, gi, belt, build) | `oli(pose, facing)` and `kidFace` in `assets.js` | `oli(pose)`, `head` and `kidFace` in `assets.js` |
+| Opponents | – | `NAMES` and the opponent generator in `assets.js`, belt names in `cpu.js` | mole frames in `field.js` | `pine`, `mountain`, `icicle` in `assets.js` |
+| Things to grab / protect | food drawings in `assets.js` | – | the foods (carrot, broccoli, steak) in `field.js` | food and book drawings in `assets.js` |
+| Scenery | background drawings in `assets.js` (boats, old town, landmarks, sun…) | `arena.js` | background, cable and pylons in `assets.js`, grass and mounds in `field.js` | background drawings in `assets.js` |
+| Colours | palette at the top of `assets.js`, page colours in the `:root` CSS of `index.html` | CSS variables in `index.html`, palettes and `GIS` (gi colours) in `assets.js` | CSS in `index.html`, colours inside the drawings | palette at the top of `assets.js`, CSS in `index.html` |
+| Difficulty | constants at the top of `game.js` (`SPEED_START`, `SPEED_MAX`, `JUMP_V`, `GRAVITY`, `MIN_GAP`, …) | `HARDER` in `cpu.js`, move speeds and damage in `moves.js` | constants at the top of `game.js` (`SPAWN_BASE`, `MOLE_SPEED`, `GONDOLA_SPEED`, `THROW_COOLDOWN`, …) | constants at the top of `game.js` (`GRAVITY`, `FLAP_V`, `EASY_SLOTS`, gap sizes in `spawnSlot`, …) |
+| Sounds | – (silent) | `audio.js` | `audio.js` | – (silent) |
 
 Adding a third playable taekwondo character means adding it to `LOOKS`, adding a pick button in
 `index.html`, and allowing it in the character check in `game.js` (search for `'dani'`).
@@ -85,6 +86,7 @@ Adding a third playable taekwondo character means adding it to `LOOKS`, adding a
 - `jumpnduck/Assets.html` shows every sprite plus an animated scene.
 - `whackamoli/Assets.html` shows every sprite plus an animated preview you can drive
   (←/→ and Space, or drag and tap).
+- `flappyoli/Assets.html` shows every sprite plus a small playable preview (Space or tap to flap).
 - `taekwondo/Assets.html` links to `Characters.html` (looks and belts), `Arena.html` (background),
   `Moves.html` and `States.html` (animations), `Sounds.html` (every sound) and `Poser.html`
   (a pose editor with sliders; see `SPEC.md` for the pose format).
@@ -92,7 +94,8 @@ Adding a third playable taekwondo character means adding it to `LOOKS`, adding a
 ### 4. Add your own game
 
 1. Create a new top-level folder with an `index.html`, e.g. `space-hopper/index.html`.
-2. Give it a `<title>`. That's the name on its home-page card.
+2. Give it a `<title>`. That's the name on its home-page card. To choose where the card goes, add
+   `<meta name="game-order" content="5">` (lowest number first; games without one come last).
 3. That's it: `build.sh` finds every top-level folder with an `index.html` and adds it to the
    home page.
 
@@ -135,6 +138,7 @@ seagulls slower", "add a purple belt"), then hand the game to your kid to test.
 ## Repo layout
 
 ```
+flappyoli/      game: index.html, game.js, assets.js, cover.svg, Assets.html, fonts/, STATE.md
 jumpnduck/      game: index.html, game.js, assets.js, cover.svg, fonts/, STATE.md
 taekwondo/      game: index.html, game.js, assets.js, arena.js, moves.js, cpu.js, audio.js,
                 cover.svg, review pages (*.html), test/, STATE.md, SPEC.md

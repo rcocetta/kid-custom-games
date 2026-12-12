@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flappy Oli · Assets</title>
+<style>
+  @font-face { font-family: 'Fredoka'; src: url('fonts/Fredoka.ttf') format('truetype'); font-weight: 300 700; font-display: swap; }
+  :root {
+    --bg: #FFF8EC; --card: #FFFFFF; --ink: #2E2A36; --muted: #7A7486; --line: #F0E4CF;
+    --accent: #FF8A1F; --sky-top: #BFE6FF; --sky-bottom: #EAF7FF; --radius: 28px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Fredoka', ui-rounded, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 32px 16px 4px; text-align: center; }
+  h1 {
+    margin: 0; font-size: clamp(40px, 8vw, 72px); font-weight: 700; letter-spacing: 1px;
+    color: #3CC75A; -webkit-text-stroke: clamp(6px, 1.4vw, 11px) var(--ink); paint-order: stroke fill;
+  }
+  h1 .oli { color: #FFD34E; }
+  header p { margin: 6px 0 0; color: var(--muted); font-size: 18px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  section { margin: 28px 0 44px; }
+  h2 {
+    display: inline-flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 600; margin: 0 0 16px;
+    background: var(--card); padding: 8px 20px; border-radius: 999px; box-shadow: 0 4px 0 var(--line);
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 16px; box-shadow: 0 6px 0 var(--line); border: 3px solid var(--line); }
+  .card h3 { margin: 12px 4px 2px; font-size: 19px; font-weight: 600; }
+  .card p { margin: 0 4px; color: var(--muted); font-size: 14px; }
+  .stage {
+    background: linear-gradient(var(--sky-top), var(--sky-bottom)); border-radius: 20px; height: 230px;
+    display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
+  }
+  .stage.ground { align-items: flex-end; }
+  .stage.ground::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: #C5C9D0; border-top: 3px solid #5E636D; }
+  .stage.ceiling { align-items: flex-start; }
+  .stage .sprite { position: relative; z-index: 1; max-height: 100%; }
+  .stage.ground .sprite { margin-bottom: 10px; max-height: calc(100% - 10px); }
+  .oli-card .sprite { width: 170px; }
+  .flap .sprite { animation: none; }
+  .wide { grid-column: 1 / -1; }
+  .row { display: flex; align-items: flex-end; justify-content: center; gap: 10px; width: 100%; height: 100%; padding: 0 10px; }
+  .row .sprite { width: auto; height: auto; }
+  .strip { height: 70px; border-radius: 16px; background-repeat: repeat-x; border: 3px solid var(--line); }
+  .bob .sprite { animation: bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-10px) rotate(4deg); } }
+
+  /* Play preview */
+  .preview { padding: 12px; }
+  #play { display: block; width: 100%; height: min(62vh, 460px); border-radius: 20px; touch-action: none; cursor: pointer; background: var(--sky-top); }
+  .controls { display: flex; gap: 14px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  .controls label { font-size: 16px; display: inline-flex; gap: 6px; align-items: center; }
+  .hint { color: var(--muted); font-size: 15px; }
+  button {
+    font: inherit; font-size: 17px; font-weight: 600; background: var(--accent); color: #fff; border: 0;
+    padding: 8px 22px; border-radius: 999px; cursor: pointer; box-shadow: 0 5px 0 #C9620A;
+  }
+  button:active { transform: translateY(4px); box-shadow: 0 1px 0 #C9620A; }
+
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
+  .swatch { background: var(--card); border-radius: 18px; padding: 8px; border: 3px solid var(--line); text-align: center; }
+  .chip { height: 46px; border-radius: 12px; border: 3px solid var(--ink); }
+  .swatch b { display: block; font-weight: 500; font-size: 13px; margin-top: 5px; }
+  .swatch code { font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Flappy <span class="oli">Oli</span></h1>
+  <p>Assets for review: every character, obstacle and decoration</p>
+</header>
+
+<main>
+  <section>
+    <h2>🎮 Try it</h2>
+    <div class="card preview wide">
+      <canvas id="play"></canvas>
+      <div class="controls">
+        <button id="restart" type="button">Restart</button>
+        <label><input type="checkbox" id="strongOpt"> Strong look for 3 s after food</label>
+        <span class="hint">Space / ↑ / click / tap to flap. Only a preview of the drawings: speeds, gaps and rules come in the game step.</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>🪽 Oli flying</h2>
+    <div class="grid" id="oli-grid"></div>
+  </section>
+
+  <section>
+    <h2>💪 Strong look (maybe)</h2>
+    <div class="grid" id="strong-grid"></div>
+  </section>
+
+  <section>
+    <h2>🌲 Obstacles · bottom</h2>
+    <div class="grid" id="ground-grid"></div>
+  </section>
+
+  <section>
+    <h2>🧊 Obstacles · top</h2>
+    <div class="grid" id="top-grid"></div>
+  </section>
+
+  <section>
+    <h2>⭐ Collectibles</h2>
+    <div class="grid" id="food-grid"></div>
+  </section>
+
+  <section>
+    <h2>✨ HUD &amp; effects</h2>
+    <div class="grid" id="fx-grid"></div>
+  </section>
+
+  <section>
+    <h2>🏖️ Background · Antibes</h2>
+    <div class="grid" id="bg-grid"></div>
+  </section>
+
+  <section>
+    <h2>🎨 Palette</h2>
+    <div class="swatches" id="palette"></div>
+  </section>
+</main>
+
+<script src="assets.js"></script>
+<script>
+(function () {
+  const A = window.FlappyAssets;
+
+  // ---------- Cards ----------
+  function card(gridId, svg, title, desc, opts = {}) {
+    const c = document.createElement('div');
+    c.className = 'card' + (opts.cls ? ' ' + opts.cls : '');
+    c.innerHTML = `<div class="stage ${opts.stage || ''}">${svg}</div><h3>${title}</h3><p>${desc}</p>`;
+    if (opts.width) c.querySelectorAll('.stage > .sprite').forEach((s) => (s.style.width = opts.width));
+    document.getElementById(gridId).appendChild(c);
+    return c;
+  }
+  const row = (svgs) => `<div class="row">${svgs.join('')}</div>`;
+
+  // Flap cycle card (animated with JS frame swapping)
+  const flapCard = card('oli-grid', A.oli('up'), 'Flapping', 'up · mid · down · mid, on every tap', { cls: 'oli-card' });
+  const cyc = ['up', 'mid', 'down', 'mid'];
+  let ci = 0;
+  setInterval(() => { ci = (ci + 1) % cyc.length; flapCard.querySelector('.stage').innerHTML = A.oli(cyc[ci]); }, 110);
+  const poseInfo = {
+    up: ['Wings up', 'Arms up too: he flaps like a bird'],
+    mid: ['Wings level', 'Gliding / falling frame'],
+    down: ['Wings down', 'The push that lifts him up'],
+    rollA: ['Skating 1', 'On the ground: skates along, one foot pushing'],
+    rollB: ['Skating 2', 'Other foot pushes (alternates with Skating 1)'],
+    hurt: ['Hurt', 'Bumped an obstacle: OUCH, feathers fly, loses a heart'],
+    gameover: ['Out of hearts', 'Dizzy, X eyes, tumbles down'],
+  };
+  for (const p of A.oliPoses) card('oli-grid', A.oli(p), poseInfo[p][0], poseInfo[p][1], { cls: 'oli-card' });
+  for (const p of [...A.flapFrames, ...A.skateFrames]) card('strong-grid', A.oli(p, { strong: true }), `Strong · ${p}`, 'After eating well (only if it does not get in the way)', { cls: 'oli-card' });
+
+  // Obstacles: drawn at exact heights; card shows a short and a tall one side by side, same scale
+  const S = 0.62;
+  const sized = (svg, w, h) => svg.replace('<svg ', `<svg style="width:${w * S}px;height:${h * S}px" `);
+  card('ground-grid', row([sized(A.pine(300), 128, 304), sized(A.pine(140), 128, 144)]), 'Parasol pine', 'The pines of Cap d\'Antibes, any height', { stage: 'ground' });
+  card('ground-grid', row([sized(A.mountain(300), 148, 304), sized(A.mountain(130), 148, 134)]), 'Mountain', 'Snowy peak, any height', { stage: 'ground' });
+  card('top-grid', row([sized(A.icicle(300), 128, 304), sized(A.icicle(140), 128, 144)]), 'Icicles', 'Hanging from a snowy ledge at the top, shivering', { stage: 'ceiling' });
+  document.querySelectorAll('#ground-grid .stage, #top-grid .stage').forEach((s) => (s.style.height = '220px'));
+
+  // Collectibles
+  for (const k of A.foodKinds) card('food-grid', A.food(k), k[0].toUpperCase() + k.slice(1), '+100', { cls: 'bob', width: '110px' });
+  card('food-grid', A.book(), 'Book', '+200 · LEARN!', { cls: 'bob', width: '110px' });
+
+  // HUD & effects
+  card('fx-grid', A.scorePopup(), '+100 Eat well!', 'Popup when he eats', { width: '200px' });
+  card('fx-grid', A.scorePopup(200, 'LEARN!', '#E04848'), '+200 Learn!', 'Popup for the book', { width: '200px' });
+  card('fx-grid', A.ouch(), 'OUCH!', 'Burst when he bumps', { width: '170px' });
+  card('fx-grid', row([A.heart(), A.heart(), A.heart(), A.heart(false), A.heart(false)].map((s) => sized(s, 60 / S * 0.6, 54 / S * 0.6))), 'Hearts', '5 bumps allowed: one heart goes grey per bump', {}).querySelector('.row').style.alignItems = 'center';
+  card('fx-grid', A.feather(), 'Loose feather', 'Flies off on a bump', { width: '70px' });
+  card('fx-grid', A.kidFace(), 'Oli portrait', 'Score badge + splash', { width: '120px' });
+
+  // Background
+  const bg = A.background;
+  const stripCard = (svg, title, desc, size) => {
+    const c = card('bg-grid', '', title, desc, { cls: 'wide' });
+    const st = c.querySelector('.stage');
+    st.className = 'strip';
+    st.style.backgroundImage = `url("${A.toDataUrl(svg)}")`;
+    st.style.backgroundSize = size;
+  };
+  stripCard(bg.sea(), 'Sea', 'Tileable strip (no mountains this time)', '600px 100%');
+  stripCard(bg.ground(), 'Promenade', 'Tileable ground strip; trees and mountains stand on it', '220px 100%');
+  card('bg-grid', bg.oldTown(), 'Old town', 'Drifts by on the sea', { width: '100%' });
+  card('bg-grid', bg.boat(), 'Sailboat', '', { width: '100px' });
+  card('bg-grid', bg.sun(), 'Sun', '', { width: '120px' });
+  card('bg-grid', A.cloud(), 'Cloud', 'Soft, no dark outline', { width: '170px' });
+  card('bg-grid', bg.nomade(), 'Nomade', 'Landmark on the promenade (optional)', { width: '150px', stage: 'ground' });
+  card('bg-grid', bg.ferrisWheel(), 'Ferris wheel', 'Port landmark (optional)', { width: '170px', stage: 'ground' });
+
+  // Palette
+  const pal = document.getElementById('palette');
+  for (const [name, hex] of Object.entries(A.palette)) {
+    const d = document.createElement('div');
+    d.className = 'swatch';
+    d.innerHTML = `<div class="chip" style="background:${hex}"></div><b>${name}</b><code>${hex}</code>`;
+    pal.appendChild(d);
+  }
+
+  // ---------- Play preview (canvas) ----------
+  const cvs = document.getElementById('play');
+  const ctx = cvs.getContext('2d');
+  const H = 400, GROUND = 352, SEA_TOP = 300;
+  const img = {};
+  function load(key, svg) {
+    if (img[key]) return img[key];
+    // Give the SVG a pixel size (2x its viewBox) so it rasterises sharply on the canvas, as in the game.
+    const m = /viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)"/.exec(svg);
+    if (m && !/^<svg[^>]*\swidth=/.test(svg)) svg = svg.replace('<svg ', `<svg width="${Math.round(m[1] * 2)}" height="${Math.round(m[2] * 2)}" `);
+    const i = new Image();
+    i.src = A.toDataUrl(svg);
+    return (img[key] = i);
+  }
+  for (const p of A.oliPoses) { load('oli-' + p, A.oli(p)); load('oliS-' + p, A.oli(p, { strong: true })); }
+  for (const k of A.foodKinds) load('food-' + k, A.food(k));
+  load('book', A.book()); load('heart', A.heart()); load('heart0', A.heart(false)); load('feather', A.feather());
+  load('ouch', A.ouch()); load('pop', A.scorePopup()); load('popBook', A.scorePopup(200, 'LEARN!', '#E04848'));
+  load('sea', bg.sea()); load('ground', bg.ground()); load('town', bg.oldTown()); load('boat', bg.boat());
+  load('sun', bg.sun()); load('cloud', A.cloud()); load('face', A.kidFace());
+  const STEP = 10;
+  const obsImg = (type, h) => {
+    h = Math.round(h / STEP) * STEP;
+    const svg = type === 'icicle' ? A.icicle(h) : type === 'mountain' ? A.mountain(h) : A.pine(h);
+    return { i: load(`${type}-${h}`, svg), h };
+  };
+
+  const OLI_S = 0.36, VB = A.oliViewBox;
+  const GAP = 175, SPEED = 140, GRAV = 1300, FLAP = -390;
+  let W = 700, scale = 1, rnd = Math.random;
+  let st;
+
+  function reset() {
+    st = {
+      t: 0, x: 0, y: 180, vy: 0, flapT: 1, hearts: 5, inv: 0, hurtT: 0, dead: false, deadT: 0,
+      score: 0, bonus: 0, obs: [], foods: [], parts: [], pops: [], nextObs: 360, nextFood: 900, eaten: 0, strongT: 0, started: false,
+    };
+  }
+  reset();
+
+  function spawnColumn(x) {
+    // early: staggered single obstacles; later: pairs with a gap
+    const n = st.obs.length;
+    const pair = n > 6;
+    const gapTop = 60 + rnd() * (GROUND - 120 - GAP);
+    const bottomType = rnd() < 0.6 ? 'pine' : 'mountain';
+    const top = obsImg('icicle', gapTop);
+    const botH = GROUND - (gapTop + GAP);
+    if (pair) {
+      st.obs.push({ type: 'icicle', x, ...top, w: 120 });
+      st.obs.push({ type: bottomType, x: x + (bottomType === 'mountain' ? -10 : 0), ...obsImg(bottomType, botH), w: A.obstacleWidth[bottomType] });
+    } else if (n % 2) {
+      st.obs.push({ type: 'icicle', x, ...obsImg('icicle', 80 + rnd() * 120), w: 120 });
+    } else {
+      st.obs.push({ type: bottomType, x, ...obsImg(bottomType, 80 + rnd() * 140), w: A.obstacleWidth[bottomType] });
+    }
+    return gapTop + GAP / 2;
+  }
+
+  function flap() {
+    if (st.dead) return;
+    st.started = true;
+    st.vy = FLAP;
+    st.flapT = 0;
+  }
+
+  // Simple hitboxes: rectangles inset from each obstacle drawing
+  function hitRect(o) {
+    const top = o.type === 'icicle';
+    const inset = o.type === 'mountain' ? 34 : 6;
+    const x0 = o.x + inset, x1 = o.x + o.w - inset;
+    return top ? [x0, 0, x1, o.h - 14] : [x0, GROUND - o.h + 14, x1, GROUND];
+  }
+  function oliCircle() { return [st.x + 110, st.y, 28]; }
+  function circleRect([cx, cy, r], [x0, y0, x1, y1]) {
+    const dx = cx - Math.max(x0, Math.min(cx, x1)), dy = cy - Math.max(y0, Math.min(cy, y1));
+    return dx * dx + dy * dy < r * r;
+  }
+
+  function burst(x, y) {
+    for (let i = 0; i < 6; i++) {
+      const a = rnd() * Math.PI * 2;
+      st.parts.push({ x, y, vx: Math.cos(a) * 120 - 60, vy: Math.sin(a) * 120 - 80, r: rnd() * 6, vr: (rnd() - 0.5) * 8, t: 0 });
+    }
+  }
+
+  function update(dt) {
+    st.t += dt;
+    st.flapT += dt;
+    if (!st.started) { st.y = 180 + Math.sin(st.t * 3) * 10; return; }
+    const cam = st.dead ? 0 : SPEED * dt;
+    st.x += cam;
+    st.vy += GRAV * dt;
+    st.y += st.vy * dt;
+    if (st.y < 24) { st.y = 24; st.vy = 0; }
+    if (st.y > GROUND - 30) { st.y = GROUND - 30; st.vy = 0; if (st.dead && !st.deadT) st.deadT = 0.001; }
+    st.inv = Math.max(0, st.inv - dt);
+    st.hurtT = Math.max(0, st.hurtT - dt);
+    st.strongT = Math.max(0, st.strongT - dt);
+    if (st.deadT) { st.deadT += dt; if (st.deadT > 2.5) reset(); }
+    if (!st.dead) st.score = Math.floor(st.x / 10) + st.bonus;
+
+    // spawn ahead of the right edge
+    const right = st.x + W / 1;
+    while (st.nextObs < right + 200) {
+      const midY = spawnColumn(st.nextObs);
+      if (st.nextObs > st.nextFood) {
+        st.foods.push({ x: st.nextObs + 220, y: Math.min(GROUND - 50, Math.max(60, midY + (rnd() - 0.5) * 60)), book: (st.eaten + 1) % 5 === 0 && st.eaten > 0 });
+        st.nextFood = st.nextObs + W * (3 + rnd());
+      }
+      st.nextObs += 280 + rnd() * 80;
+    }
+    st.obs = st.obs.filter((o) => o.x + o.w > st.x - 100);
+
+    // collisions
+    const c = oliCircle();
+    if (!st.dead && !st.inv) {
+      for (const o of st.obs) {
+        if (circleRect(c, hitRect(o))) {
+          st.hearts--;
+          st.inv = 1.5; st.hurtT = 0.5;
+          st.vy = -160;
+          burst(c[0], c[1]);
+          st.pops.push({ key: 'ouch', x: c[0] + 50, y: c[1] - 50, t: 0, w: 110 });
+          if (st.hearts <= 0) { st.dead = true; st.inv = 0; }
+          break;
+        }
+      }
+    }
+    for (const f of st.foods) {
+      if (!f.got && !st.dead && Math.hypot(f.x - c[0], f.y - c[1]) < 44) {
+        f.got = true;
+        st.eaten++;
+        st.bonus += f.book ? 200 : 100;
+        st.pops.push({ key: f.book ? 'popBook' : 'pop', x: c[0], y: c[1] - 70, t: 0, w: 150 });
+        if (document.getElementById('strongOpt').checked) st.strongT = 3;
+      }
+    }
+    st.foods = st.foods.filter((f) => !f.got && f.x > st.x - 100);
+    for (const p of st.parts) { p.t += dt; p.vy += 300 * dt; p.x += p.vx * dt + cam; p.y += p.vy * dt; p.r += p.vr * dt; }
+    st.parts = st.parts.filter((p) => p.t < 1.4);
+    for (const p of st.pops) p.t += dt;
+    st.pops = st.pops.filter((p) => p.t < 1.2);
+  }
+
+  function draw(i, x, y, w, h) {
+    if (!i || !i.complete || !i.naturalWidth) return;
+    try { ctx.drawImage(i, x, y, w, h); } catch (e) { /* skip a sprite the browser can't draw, keep the game running */ }
+  }
+  function tiles(i, y, h, tileW, speed) {
+    const off = -((st.x * speed) % tileW);
+    for (let x = off; x < W; x += tileW) draw(i, x, y, tileW + 0.5, h);
+  }
+
+  function render() {
+    const g = ctx.createLinearGradient(0, 0, 0, SEA_TOP);
+    g.addColorStop(0, '#BFE6FF'); g.addColorStop(1, '#EAF7FF');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    draw(img.sun, W * 0.72 - st.x * 0.03, 26, 84, 84);
+    for (const [cx, cy, s] of [[120, 60, 1], [460, 110, 0.7], [760, 40, 0.85]]) {
+      const x = ((cx - st.x * 0.1) % (W + 200) + W + 200) % (W + 200) - 160;
+      draw(img.cloud, x, cy, 160 * s, 80 * s);
+    }
+    const tx = ((900 - st.x * 0.2) % 1800 + 1800) % 1800 - 300;
+    draw(img.town, tx, SEA_TOP - 92, 254, 96);
+    tiles(img.sea, SEA_TOP, GROUND - SEA_TOP, 640, 0.2);
+    const bx = ((500 - st.x * 0.25) % 1400 + 1400) % 1400 - 100;
+    draw(img.boat, bx, SEA_TOP - 22, 40, 35);
+    tiles(img.ground, GROUND - 3, H - GROUND + 3, 320, 1);
+
+    ctx.save();
+    ctx.translate(-st.x, 0);
+    for (const o of st.obs) {
+      if (o.type === 'icicle') draw(o.i, o.x - 4, 0, o.w + 8, o.h + 4);
+      else draw(o.i, o.x - 4, GROUND - o.h - 4, o.w + 8, o.h + 4);
+    }
+    for (const f of st.foods) {
+      const bob = Math.sin(st.t * 4 + f.x) * 5;
+      draw(f.book ? img.book : img['food-' + A.foodKinds[Math.floor(f.x) % 4]], f.x - 28, f.y - 28 + bob, 56, 58);
+    }
+    // Oli
+    const pose = st.dead ? 'gameover' : st.hurtT ? 'hurt' : !st.started ? cyclePose(st.t * 1.4) : st.flapT < 0.33 ? cyclePose(st.flapT / 0.33) : 'mid';
+    const blink = st.inv && !st.hurtT && Math.floor(st.t * 12) % 2;
+    if (!blink) {
+      const strong = st.strongT > 0 && !(st.strongT < 0.6 && Math.floor(st.t * 10) % 2);
+      const key = (strong && A.flapFrames.includes(pose) ? 'oliS-' : 'oli-') + pose;
+      const tilt = st.dead ? st.t * 6 : Math.max(-0.35, Math.min(0.6, st.vy / 900));
+      const cx = st.x + 110, cy = st.y;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(st.started ? tilt : 0);
+      draw(img[key], (VB.x - 100) * OLI_S, (VB.y - 120) * OLI_S, VB.w * OLI_S, VB.h * OLI_S);
+      ctx.restore();
+    }
+    for (const p of st.parts) {
+      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - p.t / 1.4); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      draw(img.feather, -12, -12, 24, 24); ctx.restore();
+    }
+    for (const p of st.pops) {
+      const k = p.t < 0.15 ? p.t / 0.15 * 1.15 : 1;
+      ctx.save(); ctx.globalAlpha = p.t > 0.8 ? (1.2 - p.t) / 0.4 : 1;
+      const w = p.w * k, h = w * (p.key === 'ouch' ? 110 / 170 : 130 / 220);
+      draw(img[p.key], p.x - w / 2, p.y - h / 2 - p.t * 40, w, h); ctx.restore();
+    }
+    ctx.restore();
+
+    // HUD: score pill + hearts
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2E2A36'; ctx.lineWidth = 4;
+    roundRect(12, 12, 150, 48, 24); ctx.fill(); ctx.stroke();
+    draw(img.face, 16, 15, 40, 42);
+    ctx.fillStyle = '#2E2A36'; ctx.font = "700 28px Fredoka, sans-serif"; ctx.textBaseline = 'middle';
+    ctx.fillText(String(st.score), 64, 37);
+    for (let i = 0; i < 5; i++) draw(i < st.hearts ? img.heart : img.heart0, W - 12 - (5 - i) * 38, 18, 34, 31);
+    if (!st.started) {
+      ctx.font = "700 26px Fredoka, sans-serif"; ctx.textAlign = 'center';
+      ctx.lineWidth = 7; ctx.strokeText('Tap or press Space to flap!', W / 2, H - 120);
+      ctx.fillStyle = '#FFD34E'; ctx.fillText('Tap or press Space to flap!', W / 2, H - 120);
+      ctx.textAlign = 'left';
+    }
+  }
+  const cyclePose = (u) => ['down', 'mid', 'up', 'mid'][Math.floor(u * 4) % 4];
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function resize() {
+    const r = cvs.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cvs.width = Math.round(r.width * dpr); cvs.height = Math.round(r.height * dpr);
+    scale = cvs.height / H; W = cvs.width / scale;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  }
+  new ResizeObserver(resize).observe(cvs);
+  resize();
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    requestAnimationFrame(loop); // schedule first, so one error can never freeze the preview
+    update(dt); render();
+  }
+  requestAnimationFrame(loop);
+
+  cvs.addEventListener('pointerdown', (e) => { e.preventDefault(); flap(); });
+  window.addEventListener('keydown', (e) => {
+    if ((e.code === 'Space' || e.code === 'ArrowUp') && !e.repeat) {
+      const r = cvs.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) { e.preventDefault(); flap(); }
+    }
+  });
+  document.getElementById('restart').addEventListener('click', reset);
+  window.FlappyPreview = { get state() { return st; }, flap, reset }; // for screenshots
+})();
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@
 # A game is a top-level directory (not hidden, not "docs") containing index.html.
 # A game's home-page card shows <game>/cover.svg (a 400x260 picture) when the game has one;
 # otherwise the emoji from <meta name="game-emoji" content="🥋"> (default 🛴).
+# Cards are ordered by <meta name="game-order" content="N"> (lowest first); games without one go last, by name.
 # For each game: docs/<game>/ is replaced by a copy of the game folder, minus *.md, a test/ folder
 # files and dotfiles. docs/index.html is regenerated with one card per game.
 # Files in site/ (manifest, service worker, icons; not *.md or *.py) are copied to the
@@ -37,6 +38,13 @@ get_emoji() {
     | sed -e 's/.*content="\([^"]*\)".*/\1/'
 }
 
+# Print the content of <meta name="game-order" content="..."> in an HTML file (empty if none).
+get_order() {
+  tr -d '\r' < "$1" | tr '\n' ' ' \
+    | { grep -o '<meta[^>]*name="game-order"[^>]*>' || true; } | head -n 1 \
+    | sed -n -e "s/.*content=[\"']\([^\"']*\)[\"'].*/\1/p"
+}
+
 # Print the text of the first <title> in an HTML file, whitespace-trimmed.
 get_title() {
   tr -d '\r' < "$1" | tr '\n' ' ' \
@@ -54,6 +62,25 @@ for dir in */; do
   [[ -f "$name/index.html" ]] || continue
   games+=("$name")
 done
+# Card order: <meta name="game-order" content="N"> (lowest first); games without one come last, by name.
+if [[ ${#games[@]} -gt 0 ]]; then
+  # Keys are built here, not in the subshell below, so a bad value stops the build.
+  keyed=""
+  for name in "${games[@]}"; do
+    order="$(get_order "$name/index.html")"
+    if [[ -z "$order" ]]; then
+      order=999999
+    elif [[ ! "$order" =~ ^[0-9]{1,6}$ ]]; then
+      echo "build.sh: $name/index.html: game-order must be a whole number (0-999999), got: $order" >&2
+      exit 1
+    fi
+    printf -v line '%06d|%s\n' "$((10#$order))" "$name"
+    keyed+="$line"
+  done
+  sorted=()
+  while IFS= read -r line; do sorted+=("${line#*|}"); done < <(printf '%s' "$keyed" | LC_ALL=C sort)
+  games=("${sorted[@]}")
+fi
 
 mkdir -p -- "$DOCS"
 
