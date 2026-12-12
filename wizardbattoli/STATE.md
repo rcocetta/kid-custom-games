@@ -10,7 +10,8 @@ win / lose / trophy / reset / pause flows; simulated duels at every level; no er
 ## How the game works
 
 - Title (outlined title, `.home-btn`, Play / Continue, New game, sound toggle, reset) → level ladder (7 hats, Oli vs the
-  level's wizard, a new random face per level) → duel → "Next level" / "Try again" → after level 7 the golden fox.
+  level's wizard, a new random face per level) → duel → "Next level" / "Try again" (the duel-over card also has a house button
+  back to the games list, and "Menu") → after level 7 the golden fox.
 - One duel per level, no timer, 100 health each. Intro: both bow, "Level N", then "Duel!".
 - Controls: keyboard ← → walk, ↑/Space jump, ↓ duck (hold), T turn, A/S/Z/X (or 1-4) spells, P/Esc pause.
   Keys go by **position** (`event.code`), so on AZERTY it's Q/S/W/X with the same fingers; the letters shown on the

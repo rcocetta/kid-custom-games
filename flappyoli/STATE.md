@@ -43,7 +43,8 @@ Antibes seafront with strapped-on feathery wings, avoiding parasol pines / mount
 
 - **Flow:** splash (attract scene scrolling behind a frosted card; tap / Space / Enter = Play) -> *ready*: Oli hovers,
   "Tap or press Space to flap!", nothing moves toward him until the first flap -> playing -> out of hearts: Oli tumbles
-  to the ground -> game-over card (700 ms restart lockout; tap or Space restarts straight into *ready*).
+  to the ground -> game-over card (700 ms restart lockout; tap or Space restarts straight into *ready*;
+  the card's house button goes back to the games list).
   Portrait shows a rotate notice and pauses; also paused when the tab is hidden. No pause button, no sound (yet).
 - **Controls:** Space / ↑ / W / Enter, or a tap anywhere (the home button and "Reset best score" are ignored).
 - **Physics:** `GRAVITY 1250`, `FLAP_V -400`, `MAX_FALL 560`. Top of the screen: he just stops. Ground: he wears

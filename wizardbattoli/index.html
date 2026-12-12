@@ -200,7 +200,7 @@
     .tbtn { width: 100%; height: 100%; opacity: .85; }
     .tbtn.down { opacity: 1; }
   }
-  /* home button (splash only): back to the list of games */
+  /* home button (title + duel over): back to the list of games */
   .home-btn {
     position: absolute; top: calc(var(--safe-t, 0px) + 8px); left: calc(var(--safe-l, 0px) + 8px); z-index: 2;
     width: clamp(40px, 11vh, 54px); height: clamp(40px, 11vh, 54px); border-radius: 50%;
@@ -210,6 +210,8 @@
   .home-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(46,42,54,.3); }
   .home-btn:focus-visible { outline: 4px solid #2DC653; outline-offset: 2px; }
   .home-btn svg { width: 66%; height: 66%; display: block; }
+  /* same button, sitting in the game-over card next to its main button */
+  .home-btn.inline { position: static; flex: none; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
 </head>
@@ -270,7 +272,7 @@
   <div class="card panel">
     <h2 id="overTitle"></h2>
     <div class="sub" id="overSub"></div>
-    <div class="row"><button class="btn" id="overMain" type="button"></button><button class="btn alt small" id="overQuit" type="button">Menu</button></div>
+    <div class="row"><a class="home-btn inline" href="../index.html" aria-label="All games"><svg viewBox="1.5 2 21 19.5" aria-hidden="true"><path d="M5.5 10.5V20h13v-9.5" fill="#FFD34E" stroke="#2E2A36" stroke-width="2" stroke-linejoin="round"/><path d="M10 20v-5.5h4V20" fill="#4A9BE8" stroke="#2E2A36" stroke-width="2" stroke-linejoin="round"/><path d="M2.5 12 12 3.5l9.5 8.5" fill="none" stroke="#FF5C5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button class="btn" id="overMain" type="button"></button><button class="btn alt small" id="overQuit" type="button">Menu</button></div>
   </div>
 </section>
 
