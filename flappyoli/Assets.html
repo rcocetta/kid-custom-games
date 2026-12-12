@@ -213,7 +213,7 @@
   const img = {};
   function load(key, svg) {
     if (img[key]) return img[key];
-    // Give the SVG a real size: some browsers (Firefox) refuse to draw a viewBox-only SVG on a canvas.
+    // Give the SVG a pixel size (2x its viewBox) so it rasterises sharply on the canvas, as in the game.
     const m = /viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)"/.exec(svg);
     if (m && !/^<svg[^>]*\swidth=/.test(svg)) svg = svg.replace('<svg ', `<svg width="${Math.round(m[1] * 2)}" height="${Math.round(m[2] * 2)}" `);
     const i = new Image();

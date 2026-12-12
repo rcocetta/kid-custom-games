@@ -4,6 +4,7 @@
 # A game is a top-level directory (not hidden, not "docs") containing index.html.
 # A game's home-page card shows <game>/cover.svg (a 400x260 picture) when the game has one;
 # otherwise the emoji from <meta name="game-emoji" content="🥋"> (default 🛴).
+# Cards are ordered by <meta name="game-order" content="N"> (lowest first); games without one go last, by name.
 # For each game: docs/<game>/ is replaced by a copy of the game folder, minus *.md, a test/ folder
 # files and dotfiles. docs/index.html is regenerated with one card per game.
 # Files in site/ (manifest, service worker, icons; not *.md or *.py) are copied to the
@@ -37,6 +38,13 @@ get_emoji() {
     | sed -e 's/.*content="\([^"]*\)".*/\1/'
 }
 
+# Print the content of <meta name="game-order" content="..."> in an HTML file (empty if none).
+get_order() {
+  tr -d '\r' < "$1" | tr '\n' ' ' \
+    | { grep -o '<meta[^>]*name="game-order"[^>]*>' || true; } | head -n 1 \
+    | sed -e 's/.*content="\([0-9]*\)".*/\1/'
+}
+
 # Print the text of the first <title> in an HTML file, whitespace-trimmed.
 get_title() {
   tr -d '\r' < "$1" | tr '\n' ' ' \
@@ -54,6 +62,17 @@ for dir in */; do
   [[ -f "$name/index.html" ]] || continue
   games+=("$name")
 done
+# Card order: <meta name="game-order" content="N"> (lowest first); games without one come last, by name.
+if [[ ${#games[@]} -gt 0 ]]; then
+  sorted=()
+  while IFS= read -r line; do sorted+=("${line#*|}"); done < <(
+    for name in "${games[@]}"; do
+      order="$(get_order "$name/index.html")"
+      printf '%06d|%s\n' "${order:-999999}" "$name"
+    done | LC_ALL=C sort
+  )
+  games=("${sorted[@]}")
+fi
 
 mkdir -p -- "$DOCS"
 

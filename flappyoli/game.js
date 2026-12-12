@@ -377,7 +377,7 @@
   }
 
   // ---------- Images ----------
-  // Rasterise each SVG at res x its viewBox size (and give it a size: Firefox needs one to draw on a canvas).
+  // Rasterise each SVG at res x its viewBox size, so sprites stay sharp when drawn big (as in whackamoli).
   function loadImages(A, res = 2) {
     const img = { oliViewBox: A.oliViewBox };
     const jobs = [];

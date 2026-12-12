@@ -11,10 +11,10 @@ private games site on GitHub Pages that your kid can install on a phone or table
 
 | Game | What it is |
 |------|------------|
-| 🪽 **[flappyoli](flappyoli/)** | Tap to flap. Fly with strapped-on wings over the seafront, between pine trees and mountains below and icicles above. The obstacles start small and single, then come in pairs that get closer. Bumping costs one of five hearts. Food and books give bonus points. **Keys:** Space/↑ to flap. **Touch:** tap anywhere (landscape only). |
 | 🛴 **[jumpnduck](jumpnduck/)** | Endless runner. Ride a scooter along the seafront, jump over obstacles, duck under seagulls and grab food for points. **Keys:** Space/↑ to jump, ↓ to duck. **Touch:** tap the top half to jump, hold the bottom half to duck. |
 | 🥋 **[taekwondo](taekwondo/)** | One-player taekwondo against the computer. *Tournament*: work up the belts from white to black, best of 3 rounds. *Practice*: pick the opponent's belt, with no damage and no timer. **Keys:** arrows to move, A/S to punch, Z/X to kick, hold back to block. **Touch:** joystick plus attack buttons. |
 | 🔨 **[whackamoli](whackamoli/)** | Arcade. Ride a cable-car gondola over a field and throw hammers at the moles before they eat your food. Five lives, and it speeds up every 1000 points. **Keys:** ←/→ or A/D to move, Space to throw, P/Esc to pause, M to mute. **Touch:** drag to move, tap to throw (landscape only). |
+| 🪽 **[flappyoli](flappyoli/)** | Tap to flap. Fly with strapped-on wings over the seafront, between pine trees and mountains below and icicles above. The obstacles start small and single, then come in pairs that get closer. Bumping costs one of five hearts. Food and books give bonus points. **Keys:** Space/↑ to flap. **Touch:** tap anywhere (landscape only). |
 
 Each game has a `STATE.md` describing how it works and what's left to do.
 
@@ -94,7 +94,8 @@ Adding a third playable taekwondo character means adding it to `LOOKS`, adding a
 ### 4. Add your own game
 
 1. Create a new top-level folder with an `index.html`, e.g. `space-hopper/index.html`.
-2. Give it a `<title>`. That's the name on its home-page card.
+2. Give it a `<title>`. That's the name on its home-page card. To choose where the card goes, add
+   `<meta name="game-order" content="5">` (lowest number first; games without one come last).
 3. That's it: `build.sh` finds every top-level folder with an `index.html` and adds it to the
    home page.
 
