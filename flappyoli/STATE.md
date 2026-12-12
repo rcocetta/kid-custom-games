@@ -36,6 +36,7 @@ Antibes seafront with strapped-on feathery wings, avoiding parasol pines / mount
   Shared viewBox `oliViewBox` (-40 -16 216 252), body centre ~(100,120). Rotate on the canvas by vertical speed.
 - Obstacles are generated at an exact height `h` (`pine(h)` = parasol pine, `mountain(h)`, `icicle(h)`); bottom of the
   viewBox = ground for ground obstacles, top = top of the screen for icicles. Cache images per rounded height.
+- `mountain(h)` ends in a sharp point (the rounded summit looked wrong); its hit shape in `shapesFor` follows it.
 - `heart(full)`, `ouch()`, `feather()`, `cloud()` are new; everything else matches the jumpnduck style.
 
 ## Game
@@ -48,10 +49,11 @@ Antibes seafront with strapped-on feathery wings, avoiding parasol pines / mount
 - **Physics:** `GRAVITY 1250`, `FLAP_V -400`, `MAX_FALL 560`. Top of the screen: he just stops. Ground: he wears
   **roller skates** (user's idea) and skates along the promenade, alternating the `rollA`/`rollB` stride frames (`FLOOR_Y`), **no heart lost**.
 - **Speed:** 150 units/s, +1.2/s, max 230. Score = distance × 0.05 + food 100 + book 200 (every 5th collectible).
-- **Difficulty by obstacle slot k:** k < 10 (`EASY_SLOTS`): one short obstacle at a time, 50–125 tall (sky is 352),
-  top or bottom, the first one always at the bottom. k < 24 (`STAGGER_SLOTS`): icicle + pine/mountain staggered
-  (horizontal offset 220 -> 90, gap 240 -> 200). Then pairs: gap 200 -> 150 and spacing 320 -> 220 over 40 slots
-  (`PAIR_RAMP`), 25% still a little staggered. The gap centre wanders at most ±120 per slot.
+- **Difficulty by obstacle slot k** (made harder sooner on 2026-12-12: the start was too long and too easy):
+  k < 6 (`EASY_SLOTS`): one obstacle at a time, 60–170 tall and growing (sky is 352), top or bottom, the first one
+  always at the bottom. k < 16 (`STAGGER_SLOTS`): icicle + pine/mountain staggered (horizontal offset 200 -> 90,
+  gap 220 -> 190). Then pairs: gap 190 -> 150 and spacing 320 -> 220 over 30 slots (`PAIR_RAMP`), 25% still a
+  little staggered. The gap centre wanders at most ±120 per slot. Pairs start at ~50 s of play (was ~70 s).
 - **Bumps:** hit shapes are polygons per obstacle (`shapesFor`) vs two circles on Oli (head + body; legs and wings
   don't count). A bump: heart lost, hurt pose 0.5 s, small knock-up, OUCH + feathers, then 1.6 s blinking (can pass
   through). 5 hearts.
@@ -61,5 +63,5 @@ Antibes seafront with strapped-on feathery wings, avoiding parasol pines / mount
 - **Rendering:** obstacle images are pre-rasterised for every height 50..300 in steps of 10 (`snap`).
   Nomade and the ferris wheel are not used in the game (they would look like obstacles on the promenade).
 - **Tests** (scratchpad scripts, not in the repo): `require('./game.js')` in Node with a seeded rand; checked early
-  obstacles are single and ≤130 tall, food spacing, 5 hits -> over, ≥1.6 s between hits, both top and bottom after
+  obstacles are single and ≤170 tall, food spacing, 5 hits -> over, ≥1.6 s between hits, both top and bottom after
   the easy start, and a gap-aiming bot gets through 90 s on 8 seeds with no bumps.

@@ -877,15 +877,16 @@
     h = Math.max(50, Math.round(h));
     const w = 140, cx = 70, id = `mt${++uid}`;
     const outline =
-      `M0 ${h} C8 ${f1(h * 0.55)} ${cx - 30} ${f1(h * 0.28)} ${cx - 9} 9 Q${cx} -3 ${cx + 9} 9 ` +
-      `C${cx + 30} ${f1(h * 0.28)} ${w - 8} ${f1(h * 0.55)} ${w} ${h} Z`;
+      // slightly hollow sides that meet in a sharp point at the top (no rounded summit)
+      `M0 ${h} C22 ${f1(h * 0.78)} ${cx - 22} ${f1(h * 0.36)} ${cx} 0 ` +
+      `C${cx + 22} ${f1(h * 0.36)} ${w - 22} ${f1(h * 0.78)} ${w} ${h} Z`;
     const d = Math.min(58, h * 0.34); // snowline
     const snow =
       `M-10 -10 L${w + 10} -10 L${w + 10} ${f1(d)} Q${cx + 40} ${f1(d - 10)} ${cx + 26} ${f1(d + 4)} Q${cx + 14} ${f1(d + 14)} ${cx} ${f1(d)} ` +
       `Q${cx - 14} ${f1(d + 12)} ${cx - 26} ${f1(d + 2)} Q${cx - 40} ${f1(d - 10)} -10 ${f1(d)} Z`;
     const shade =
-      `M${cx + 3} 2 C${cx + 30} ${f1(h * 0.28)} ${w - 8} ${f1(h * 0.55)} ${w} ${h} L${cx + 22} ${h} ` +
-      `C${cx + 18} ${f1(h * 0.6)} ${cx + 10} ${f1(h * 0.3)} ${cx + 3} 2 Z`;
+      `M${cx} 0 C${cx + 22} ${f1(h * 0.36)} ${w - 22} ${f1(h * 0.78)} ${w} ${h} L${cx + 22} ${h} ` +
+      `C${cx + 16} ${f1(h * 0.6)} ${cx + 8} ${f1(h * 0.3)} ${cx} 0 Z`;
     const cracks = h > 120
       ? `<path d="M${cx - 34} ${f1(h * 0.82)} l10 -8 l6 4 M${cx + 30} ${f1(h * 0.88)} l-8 -6" fill="none" stroke="${MT.line}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`
       : '';

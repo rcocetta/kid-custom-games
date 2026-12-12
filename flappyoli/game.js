@@ -20,9 +20,9 @@
   const STRONG_TIME = 3;         // muscly look after eating (visual only; 0 turns it off)
   const OVER_DELAY = 1.0;        // seconds on the ground before the game-over card
   // Difficulty, by obstacle "slot" number k:
-  const EASY_SLOTS = 10;         // k < 10: one SHORT obstacle at a time (top or bottom), to learn
-  const STAGGER_SLOTS = 24;      // k < 24: a top and a bottom one, staggered, getting closer
-  const PAIR_RAMP = 40;          // then pairs; gap and spacing shrink over 40 more slots
+  const EASY_SLOTS = 6;          // k < 6: one SHORT obstacle at a time (top or bottom), to learn
+  const STAGGER_SLOTS = 16;      // k < 16: a top and a bottom one, staggered, getting closer
+  const PAIR_RAMP = 30;          // then pairs; gap and spacing shrink over 30 more slots
   const MIN_H = 50, MAX_H = 300, STEP = 10;
   const W_OF = { pine: 120, mountain: 140, icicle: 120 };
 
@@ -42,7 +42,7 @@
       ];
     }
     if (type === 'mountain') {
-      return [[[2, h], [8, h * 0.7], [22, h * 0.45], [42, h * 0.2], [62, 8], [78, 8], [98, h * 0.2], [118, h * 0.45], [132, h * 0.7], [138, h]]];
+      return [[[2, h], [22, h * 0.8], [48, h * 0.4], [64, 10], [70, 3], [76, 10], [92, h * 0.4], [118, h * 0.8], [138, h]]];
     }
     // parasol pine: wide crown + trunk
     return [
@@ -122,7 +122,7 @@
       if (k < EASY_SLOTS) {
         // learning: a single short obstacle, top or bottom
         const top = k === 0 ? false : rand() < 0.5;
-        const h = lerp(50, 100, k / EASY_SLOTS) + rand() * 25;
+        const h = lerp(60, 140, k / EASY_SLOTS) + rand() * 30;
         const o = addObstacle(top ? 'icicle' : groundType(), h, x);
         width = o.w;
         foodY = top ? o.h + 110 : GROUND_Y - o.h - 110;
@@ -130,7 +130,7 @@
       } else if (k < STAGGER_SLOTS) {
         // a top and a bottom obstacle, staggered; the offset shrinks so they slowly become pairs
         const u = (k - EASY_SLOTS) / (STAGGER_SLOTS - EASY_SLOTS);
-        const gap = lerp(240, 200, u), off = Math.round(lerp(220, 90, u));
+        const gap = lerp(220, 190, u), off = Math.round(lerp(200, 90, u));
         const center = pickCenter(gap);
         if (rand() < 0.5) addGap(center, gap, x, x + off); else addGap(center, gap, x + off, x);
         width = off + 140;
@@ -139,7 +139,7 @@
       } else {
         // pairs: the gap and the space between pairs shrink; now and then still a little staggered
         const u = (k - STAGGER_SLOTS) / PAIR_RAMP;
-        const gap = lerp(200, 150, u);
+        const gap = lerp(190, 150, u);
         const off = rand() < 0.25 ? 70 : 0;
         const center = pickCenter(gap);
         addGap(center, gap, x, x + off);
