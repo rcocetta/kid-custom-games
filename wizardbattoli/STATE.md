@@ -13,9 +13,20 @@ win / lose / trophy / reset / pause flows; simulated duels at every level; no er
   level's wizard, a new random face per level) → duel → "Next level" / "Try again" → after level 7 the golden fox.
 - One duel per level, no timer, 100 health each. Intro: both bow, "Level N", then "Duel!".
 - Controls: keyboard ← → walk, ↑/Space jump, ↓ duck (hold), T turn, A/S/Z/X (or 1-4) spells, P/Esc pause.
+  Keys go by **position** (`event.code`), so on AZERTY it's Q/S/W/X with the same fingers; the letters shown on the
+  title, pause screen and spell bar follow the keyboard layout (`navigator.keyboard.getLayoutMap`, or learnt from the
+  first key presses).
   Touch: joystick (walk / jump / duck) + 2×2 spell pad (`WizSpells.icon`). On desktop the 4 spell icons sit in a bar at
   the bottom with their key letters (clickable).
 - A spell pressed while busy is remembered for 0.25 s.
+- **Jump** is higher than in the prototype (peak ≈ 233 px, about twice a ground Vortex's height).
+- **Vortex rules (2026-12-12):** while his Vortex flies, the caster keeps his wand held out to it (a wavy stream of wind
+  joins them) until it hits, is stopped or vanishes at the arena wall. One Vortex each: casting a new one makes the
+  old one **poof**. A Vortex that runs into **Defendo** poofs (the defender still takes 20%). Two Vortexes that meet at
+  the same height both poof (a floating one passes over a rolling one). **Fulminatrix + own Vortex**: if your Vortex
+  is in front of you and nearer than the enemy, the bolt strikes it instead and **charges** it (yellow crackles) for
+  0.5 s: a charged hit does 8 + 2 = 10. The CPU tries this combo from level 3 on.
+- Electrified hair: the spikes are drawn instead of the hair cap (`frizzCap` in `assets.js`), so no old hair outline shows.
 - **Lumi has an 8 s cooldown** (shown as a dark sweep on its button), otherwise a wizard could keep the other blind forever.
 - **A blocked Lumi doesn't blind** (Defendo stops the light; 20% of the damage still goes through, as for all spells).
 - Electrified wizards (zap, first 0.5 s) can't cast either.
@@ -81,7 +92,7 @@ too easy; maybe a practice mode (pick any level).
 | `index.html`, `game.js` | The game: shell (screens, HUD, touch controls) + duel engine (lifted from the `Assets.html` prototype) + CPU. |
 | `audio.js` | `window.WizAudio`: synthesised sounds (zap, wind, shield, lumi, hit, block, ko, bell, win, lose, trophy), adapted from `taekwondo/audio.js`. |
 | `cover.svg` | Home-page card: Oli zapping a green-robe wizard in the arena (made from the game's drawings with a throwaway script). |
-| `Assets.html` | Review page: playable duel preview (keyboard: ← → walk, ↑/Space jump, ↓ turn round, A/S/Z/X spells; spell buttons; health bars; "Enemy attacks" toggle to test blocking; enemy level picker; "Oli wins!"), Oli's poses, the 7 enemies, faces, spells, arena, trophy, level ladder. |
+| `Assets.html` | Review page (its duel preview is the older prototype: the game is now the reference): playable duel preview (keyboard: ← → walk, ↑/Space jump, ↓ turn round, A/S/Z/X spells; spell buttons; health bars; "Enemy attacks" toggle to test blocking; enemy level picker; "Oli wins!"), Oli's poses, the 7 enemies, faces, spells, arena, trophy, level ladder. |
 | `fonts/` | Fredoka (copied from taekwondo). |
 
 ## Asset notes

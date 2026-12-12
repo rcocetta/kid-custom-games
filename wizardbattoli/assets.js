@@ -372,6 +372,24 @@
     P.shape(poly(pts, true), L.hair.c, SW);
     P.line(`M${cx - R * 0.6} ${cy - R * 0.9} L${cx - R * 0.8} ${cy - R * 1.35} M${cx + R * 0.1} ${cy - R * 1.1} L${cx + R * 0.15} ${cy - R * 1.5}`, L.hair.hi, 3.5);
   }
+  // Profile electrified hair: the hair cap's outer edge becomes spikes (from where the cap starts at the back to
+  // where it meets the forehead); the fringe edge over the face stays as it is.  Drawn instead of the cap.
+  function frizzCap(P, L, cap, fz) {
+    const parts = cap.split(/(?=[CL])/);
+    const nums = (t) => t.trim().slice(1).trim().split(/[\s,]+/).map(Number);
+    const st = nums(parts[0]), p2 = nums(parts[2]), fr = [p2[p2.length - 2], p2[p2.length - 1]];
+    let a0 = Math.atan2(st[1], st[0]);
+    const a1 = Math.atan2(fr[1], fr[0]);
+    if (a0 > a1) a0 -= 2 * Math.PI;
+    const R = 44, n = 22, pts = [];
+    for (let i = 1; i < n; i++) {
+      const a = a0 + ((a1 - a0) * i) / n;
+      const rr = i % 2 ? R * (1.05 + 0.08 * fz) : R * (1.1 + 0.5 * fz);
+      pts.push(`${(Math.cos(a) * rr).toFixed(1)} ${(Math.sin(a) * rr).toFixed(1)}`);
+    }
+    P.shape(`M${st[0]} ${st[1]} L${pts.join(' L')} L${fr[0]} ${fr[1]}${parts.slice(3).join('')}`, L.hair.c, SW);
+    P.line(`M${-R * 0.6} ${-R * 0.9} L${-R * 0.8} ${-R * 1.35} M${R * 0.1} ${-R * 1.1} L${R * 0.15} ${-R * 1.5}`, L.hair.hi, 3.5);
+  }
   function drawHatProfile(P, L) {
     if (L.frizz && !L._lifting) { // hat lifted and tipped by the shock
       const m = P.m;
@@ -422,12 +440,14 @@
       P.shape(h.behind, hc.c, SW);
       if (h.tail) P.line(h.tail, hc.shade, 3.5);
     }
-    if (L.frizz) frizzHair(P, L, 0, 0, 44, L.frizz);
     P.shape(circ(0, 0, 44), s.skin, SW);
-    P.shape(h.cap, hc.c, SW);
-    if (h.tuft) P.shape(h.tuft, hc.c, SW);
-    P.line(h.shine, hc.hi, 4);
-    P.line(h.shade, hc.shade, 3.5);
+    if (L.frizz) frizzCap(P, L, h.cap, L.frizz); // the spikes replace the hair cap: only their own outline shows
+    else {
+      P.shape(h.cap, hc.c, SW);
+      if (h.tuft) P.shape(h.tuft, hc.c, SW);
+      P.line(h.shine, hc.hi, 4);
+      P.line(h.shade, hc.shade, 3.5);
+    }
     if (h.tie) P.shape(ell(h.tie[0], h.tie[1], 5.5, 8, -20), L.female ? '#FF5C8A' : '#4A7BD0', 3);
     // ear
     P.shape(circ(-36, 8, 10), s.skin, SW);

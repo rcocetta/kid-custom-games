@@ -15,15 +15,19 @@
   const $ = (id) => document.getElementById(id);
   const LEVELS = A.levels, P = A.poses;
   const WORLD_W = AR.width || 1200, WORLD_H = AR.height || 520, FY = AR.floorY, MINX = AR.minX, MAXX = AR.maxX;
-  const SC = 0.6, SPEED = 260, JUMP_V = -860, GRAV = 2500, TURN_TIME = 0.34, BODY = 90;
+  const SC = 0.6, SPEED = 260, JUMP_V = -1100, GRAV = 2500, TURN_TIME = 0.34, BODY = 90;
   const INTRO = 2.4, END_WAIT = 2.6, LUMI_CD = 8, BUFFER = 0.25;
   const INK = '#2E2A36';
   const KEY = { level: 'wizardbattoli:level', trophies: 'wizardbattoli:trophies', mute: 'wizardbattoli:mute' };
   const SP = {};
   SPL.SPELLS.forEach((s) => { SP[s.key] = s; });
   const SPELL_KEYS = ['fulminatrix', 'vortex', 'defendo', 'lumi'];
-  const LETTER = { fulminatrix: 'A', vortex: 'S', defendo: 'Z', lumi: 'X' };
-  const KEYMAP = { a: 'fulminatrix', s: 'vortex', z: 'defendo', x: 'lumi', 1: 'fulminatrix', 2: 'vortex', 3: 'defendo', 4: 'lumi' };
+  // Keys go by their POSITION on the keyboard (event.code), so AZERTY players use the same fingers as QWERTY ones;
+  // LABEL holds the letter printed on each key, learned from the keyboard layout (or the first key presses).
+  const CODEMAP = { KeyA: 'fulminatrix', KeyS: 'vortex', KeyZ: 'defendo', KeyX: 'lumi',
+    Digit1: 'fulminatrix', Digit2: 'vortex', Digit3: 'defendo', Digit4: 'lumi' };
+  const SPELL_CODE = { fulminatrix: 'KeyA', vortex: 'KeyS', defendo: 'KeyZ', lumi: 'KeyX' };
+  const LABEL = { KeyA: 'A', KeyS: 'S', KeyZ: 'Z', KeyX: 'X', KeyT: 'T', KeyP: 'P' };
 
   // ---------- storage (never throws) ----------
   function sget(k) { try { return W.localStorage.getItem(k); } catch (e) { return null; } }
@@ -160,11 +164,21 @@
       const low = f.duck, headY = FY + f.y - 154;
       if (k === 'fulminatrix' && t > SP.fulminatrix.castAt && !f.done.bolt) {
         f.done.bolt = true;
-        D.fx.push({ kind: 'bolt', owner: f, t: 0, len: 0.6, y: low ? FY - 40 : headY, dir: f.facing, endX: null });
-        sfx('zap');
+        const tw = ownVortex(f);
+        if (tw && (tw.x - f.x) * f.facing > 0 && (!tg || Math.abs(tw.x - f.x) < Math.abs(tg.x - f.x) + 30)) {
+          // my own Vortex is in the way: the bolt strikes it and charges it (+2 damage for 0.5 s)
+          D.fx.push({ kind: 'bolt', owner: f, t: 0, len: 0.6, vortex: tw, hit: true, dir: f.facing, endX: tw.x, y: tw.foot - tw.h * 0.55 });
+          tw.charged = CHARGE_TIME;
+          sfx('zap'); sfx('zap', { pitch: 1.6, volume: 0.6 });
+        } else {
+          D.fx.push({ kind: 'bolt', owner: f, t: 0, len: 0.6, y: low ? FY - 40 : headY, dir: f.facing, endX: null });
+          sfx('zap');
+        }
       }
       if (k === 'vortex' && t > SP.vortex.castAt && !f.done.tw) {
         f.done.tw = true;
+        const old = ownVortex(f);
+        if (old) poofVortex(old); // only one Vortex each: a new one makes the old one vanish
         const floor = f.y === 0;
         D.fx.push({ kind: 'tornado', owner: f, x: f.x + f.facing * 90, dir: f.facing, t: 0, foot: floor ? FY + 4 : FY - 134, h: floor ? 104 : 124, low: floor });
         sfx('wind');
@@ -178,6 +192,23 @@
       if (f.act && t >= ACTIONS[k].len) f.act = null;
     }
   }
+  // ---------- Vortex helpers ----------
+  const CHARGE_TIME = 0.5, CHARGE_BONUS = 2;
+  const ownVortex = (f) => D.fx.find((e) => e.kind === 'tornado' && e.owner === f && !e.gone) || null;
+  const shieldUp = (f) => f.act === 'defendo' && f.actT < ACTIONS.defendo.len - 0.1;
+  function poofVortex(e) {
+    if (e.gone) return;
+    e.gone = true;
+    D.fx.push({ kind: 'poof', x: e.x, y: e.foot - e.h * 0.5, r: e.h * 0.6, t: 0 });
+    sfx('poof');
+  }
+  // the wizard keeps the wand pointed at his Vortex while it flies (unless busy with something else)
+  function sustaining(f) {
+    if (f.ko || f.won || f.zapT < 0.5 || f.hurtT < 0.5 || f.blindT > 0 || f.turnT < TURN_TIME) return false;
+    if (f.act && !(f.act === 'vortex' && f.done.tw)) return false;
+    return !!ownVortex(f);
+  }
+
   // keep the two wizards from standing inside each other (you can still jump over)
   function separate() {
     const a = D.hero, b = D.foe;
@@ -191,24 +222,43 @@
 
   // spells in flight: movement + hits (drawing is in render)
   function stepFx(dt) {
-    D.fx = D.fx.filter((e) => {
+    const cur = D.fx;
+    D.fx = []; // effects started while stepping (sparks, poofs) land here and are kept below
+    const keep = cur.filter((e) => {
       e.t += dt;
       const f = e.owner, tg = f ? other(f) : null;
       if (e.kind === 'bolt') {
+        if (e.vortex) { if (!e.vortex.gone) e.endX = e.vortex.x; return e.t <= e.len; }
         if (!e.hit && e.t < 0.25 && (tg.x - f.x) * e.dir > 0 && overlaps(tg, e.y - 14, e.y + 14)) {
           e.hit = true; e.endX = tg.x; hit(tg, SP.fulminatrix.damage, '#FFE53B', f, 'zap');
         }
         return e.t <= e.len;
       }
       if (e.kind === 'tornado') {
+        if (e.gone) return false;
         e.x += e.dir * SP.vortex.speed * dt;
-        if (!e.hit && Math.abs(e.x - tg.x) < 50 && overlaps(tg, e.foot - e.h, e.foot)) { e.hit = true; hit(tg, SP.vortex.damage, '#FFFFFF', f, 'vortex'); e.t = Math.max(e.t, 5); }
-        return !(e.x < -120 || e.x > WORLD_W + 120 || e.t > 5.4);
+        if (e.charged > 0) e.charged = Math.max(0, e.charged - dt);
+        const dmg = SP.vortex.damage + (e.charged > 0 ? CHARGE_BONUS : 0), col = e.charged > 0 ? '#FFE53B' : '#FFFFFF';
+        // runs into the other wizard's Defendo: a little damage gets through, the Vortex vanishes
+        if (shieldUp(tg) && (e.x - tg.x) * tg.facing > 0 && Math.abs(e.x - (tg.x + tg.facing * 115)) < 45) {
+          hit(tg, dmg, col, { x: e.x }, 'vortex'); poofVortex(e); return false;
+        }
+        // meets the other wizard's Vortex at the same height: both vanish
+        const o = cur.find((v) => v !== e && v.kind === 'tornado' && !v.gone && v.owner !== f && Math.abs(v.x - e.x) < 60 &&
+          v.foot - v.h < e.foot && e.foot - e.h < v.foot);
+        if (o) { poofVortex(e); poofVortex(o); return false; }
+        if (Math.abs(e.x - tg.x) < 50 && overlaps(tg, e.foot - e.h, e.foot)) {
+          hit(tg, dmg, col, { x: e.x - e.dir * 20 }, 'vortex'); poofVortex(e); return false;
+        }
+        if (e.x < MINX - 90 || e.x > MAXX + 90 || e.t > 6) { poofVortex(e); return false; } // missed: vanishes at the wall
+        return true;
       }
       if (e.kind === 'flash') return e.t <= 0.9;
       if (e.kind === 'sparks') return e.t <= 0.35;
+      if (e.kind === 'poof') return e.t <= 0.4;
       return false;
     });
+    D.fx = keep.concat(D.fx);
     D.pend = D.pend.filter((p) => { p.t -= dt; if (p.t <= 0) { p.fn(); return false; } return true; });
     D.labels = D.labels.filter((l) => { l.t += dt; return l.t < 1.1; });
   }
@@ -220,7 +270,7 @@
     const d = L / (LEVELS.length - 1);
     return {
       gap: 3.6 - 2.3 * d, react: 0.12 + 0.6 * d, delay: 0.26 - 0.14 * d, block: 0.35 + 0.25 * d,
-      smart: 0.3 + 0.65 * d, lumi: L === 0 ? 0 : 0.1 + 0.12 * d, airVortex: 0.4 * d, low: 0.3 + 0.15 * d, walk: 0.6 + 0.4 * d,
+      smart: 0.3 + 0.65 * d, combo: L < 2 ? 0 : 0.15 + 0.55 * d, lumi: L === 0 ? 0 : 0.1 + 0.12 * d, airVortex: 0.4 * d, low: 0.3 + 0.15 * d, walk: 0.6 + 0.4 * d,
       castT: 2.2, seen: 0, todo: [], wander: 0, wanderT: 0,
     };
   }
@@ -252,7 +302,7 @@
         e.plan = { type: 'none' };
         if (Math.random() < c.react) {
           const right = Math.random() < c.smart;
-          if (canAct(f) && Math.random() < c.block) e.plan = { type: 'block', at: 120 };
+          if (canAct(f) && Math.random() < c.block) e.plan = { type: 'block', at: 175 };
           else e.plan = (e.low === right) ? { type: 'jump', at: 130 + Math.random() * 20 } : { type: 'duck', at: 170 };
         }
       }
@@ -263,6 +313,15 @@
         else f.duckT = 0.9;
       }
     });
+    // my Vortex is about to reach Oli: maybe charge it with a Fulminatrix
+    const mine = ownVortex(f);
+    if (mine && !mine.comboTried) {
+      const gap = (h.x - mine.x) * mine.dir;
+      if (gap > 60 && gap < 210) {
+        mine.comboTried = true;
+        if (Math.random() < c.combo && canAct(f) && target(f)) { f.duckT = 0; cast(f, 'fulminatrix'); }
+      }
+    }
     // walk: keep a good casting distance, wander a little
     const dist = Math.abs(h.x - f.x), toward = h.x > f.x ? 1 : -1;
     let dir;
@@ -280,7 +339,7 @@
     if (c.castT <= 0 && canAct(f) && f.y === 0 && target(f) && f.turnT >= TURN_TIME) {
       let k;
       if (f.lumiCd <= 0 && h.blindT <= 0 && Math.random() < c.lumi) k = 'lumi';
-      else k = Math.random() < 0.6 ? 'fulminatrix' : 'vortex';
+      else k = Math.random() < 0.6 || ownVortex(f) ? 'fulminatrix' : 'vortex';
       if (k === 'vortex' && Math.random() < c.airVortex) { jump(f); cast(f, k); }
       else {
         let low = Math.random() < c.low;
@@ -304,8 +363,10 @@
     p.head = Math.max(-60, -lean + (a.head || 0) - 10);
     return p;
   }
+  const ARM_KEYS = ['fShoulder', 'fElbow', 'wand', 'bShoulder', 'bElbow', 'bHand'];
   function poseOf(f, now, still) {
     let p;
+    const sus = sustaining(f);
     if (D.state === 'intro' && D.stateT < 1.6) p = track([[0, P.stance], [0.4, P.bow], [1.1, P.bow], [1.6, P.stance]], D.stateT);
     else if (f.ko) p = track([[0, P.hurt], [0.4, P.ko]], Math.min(f.hurtT, f.zapT, D.stateT));
     else if (f.zapT < 0.5) {
@@ -313,6 +374,7 @@
       if (!still) ['fShoulder', 'bShoulder', 'fElbow', 'bElbow', 'torso', 'head'].forEach((k) => { p[k] += (Math.random() - 0.5) * 16; });
     }
     else if (f.won) p = P.win;
+    else if (f.act === 'vortex' && sus) p = f.duck ? P.duck : P.stance;
     else if (f.act && f.duck) p = duckWith(track(ACTIONS[f.act].keys, f.actT));
     else if (f.act) p = track(ACTIONS[f.act].keys, f.actT);
     else if (f.duck) p = P.duck;
@@ -329,6 +391,11 @@
       p = A.lerpPose(P.idle[i], P.idle[(i + 1) % 3], u % 1);
     }
     p = Object.assign({}, p);
+    if (sus) { // wand held out towards the Vortex, wobbling a little with the effort
+      const arms = f.duck ? duckWith(P.cast) : P.cast;
+      ARM_KEYS.forEach((k) => { p[k] = arms[k] || 0; });
+      if (!still) { p.fShoulder += Math.sin(now * 13) * 3; p.wand = (p.wand || 0) + Math.sin(now * 17) * 4; }
+    }
     p.y = (p.y || 0) + f.y;
     if (f.turnT < TURN_TIME) {
       const u = f.turnT / TURN_TIME;
@@ -355,17 +422,17 @@
     cast(D.hero, k);
   }
   function onKeyDown(e) {
-    const key = (e.key || '').toLowerCase();
-    if (e.code === 'Escape' || key === 'escape') { e.preventDefault(); onEscape(); return; }
+    learnKey(e.code, e.key);
+    if (e.code === 'Escape' || e.key === 'Escape') { e.preventDefault(); onEscape(); return; }
     if (G.screen !== 'fight') return;
-    if (key === 'p') { e.preventDefault(); togglePause(); return; }
+    if (e.code === 'KeyP') { e.preventDefault(); togglePause(); return; }
     const arrows = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'];
-    if (arrows.includes(e.code) || KEYMAP[key] || key === 't') e.preventDefault(); else return;
+    if (arrows.includes(e.code) || CODEMAP[e.code] || e.code === 'KeyT') e.preventDefault(); else return;
     if (G.paused) return;
     if (arrows.includes(e.code)) { kd[e.code] = true; return; }
     if (e.repeat) return;
-    if (key === 't' && D && live(D.hero)) turn(D.hero);
-    if (KEYMAP[key]) pressSpell(KEYMAP[key]);
+    if (e.code === 'KeyT' && D && live(D.hero)) turn(D.hero);
+    if (CODEMAP[e.code]) pressSpell(CODEMAP[e.code]);
   }
   function onKeyUp(e) { kd[e.code] = false; }
   function clearKeys() { Object.keys(kd).forEach((k) => { kd[k] = false; }); touch.left = touch.right = touch.up = touch.down = false; }
@@ -495,12 +562,32 @@
     updateMute();
   }
 
-  const LEGEND =
+  const kb = (code) => '<kbd>' + LABEL[code] + '</kbd>';
+  const legend = () =>
     '<span class="kbonly"><kbd>←</kbd><kbd>→</kbd> walk</span><span class="kbonly"><kbd>↑</kbd> jump</span><span class="kbonly"><kbd>↓</kbd> duck</span>' +
-    '<span class="kbonly"><kbd>A</kbd> Fulminatrix</span><span class="kbonly"><kbd>S</kbd> Vortex</span>' +
-    '<span class="kbonly"><kbd>Z</kbd> Defendo</span><span class="kbonly"><kbd>X</kbd> Lumi</span>' +
-    '<span class="kbonly"><kbd>T</kbd> turn round</span><span class="kbonly"><kbd>P</kbd> pause</span>' +
+    '<span class="kbonly">' + kb('KeyA') + ' Fulminatrix</span><span class="kbonly">' + kb('KeyS') + ' Vortex</span>' +
+    '<span class="kbonly">' + kb('KeyZ') + ' Defendo</span><span class="kbonly">' + kb('KeyX') + ' Lumi</span>' +
+    '<span class="kbonly">' + kb('KeyT') + ' turn round</span><span class="kbonly">' + kb('KeyP') + ' pause</span>' +
     '<span class="touchonly">Joystick: walk, jump, duck. 4 spell buttons.</span>';
+  function refreshLabels() {
+    $('titleLegend').innerHTML = legend(); $('pauseLegend').innerHTML = legend();
+    tbtns.forEach((b) => { const k = b.el.querySelector('kbd'); if (k) k.textContent = LABEL[SPELL_CODE[b.k]]; });
+  }
+  // the letter a key types tells us the layout (e.g. AZERTY: the key in the "A" place types Q)
+  function learnKey(code, key) {
+    if (!LABEL[code] || !key || key.length !== 1 || !/[a-z]/i.test(key)) return;
+    const k = key.toUpperCase();
+    if (LABEL[code] !== k) { LABEL[code] = k; refreshLabels(); }
+  }
+  function readLayout() {
+    try {
+      if (!navigator.keyboard || !navigator.keyboard.getLayoutMap) return;
+      navigator.keyboard.getLayoutMap().then((m) => {
+        Object.keys(LABEL).forEach((c) => { const v = m.get(c); if (v && v.length === 1 && /[a-z]/i.test(v)) LABEL[c] = v.toUpperCase(); });
+        refreshLabels();
+      }).catch(() => {});
+    } catch (e) { /* not available */ }
+  }
 
   // ---------- HUD ----------
   function setAvatar(i, expr, secs) {
@@ -586,6 +673,17 @@
     ctx.lineWidth = (size || 44) / 5; ctx.strokeStyle = INK; ctx.strokeText(str, x, y);
     ctx.fillStyle = color; ctx.fillText(str, x, y);
   }
+  // a wavy stream of wind from the wand to the Vortex it is holding
+  function wisp(a, b, now) {
+    const n = 14, dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, w = Math.sin(Math.PI * u) * 9 * Math.sin(u * 9 - now * 12);
+      pts.push((a[0] + dx * u + nx * w).toFixed(1) + ' ' + (a[1] + dy * u + ny * w).toFixed(1));
+    }
+    const d = 'M' + pts.join(' L');
+    return [{ d, stroke: '#9AA1AE', width: 6, opacity: 0.35 }, { d, stroke: '#FFFFFF', width: 2.5, opacity: 0.7 }];
+  }
   function render() {
     const k = sc * dpr, now = G.clock;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -636,8 +734,14 @@
       const f = e.owner, pose = f === H ? po : pf;
       if (e.kind === 'bolt') {
         const tip = A.skeleton(f.look, pose, opts(f)).wandTip;
-        out.push(...SPL.lightning(tip, [e.endX != null ? e.endX : f.x + e.dir * 1400, e.y], Math.floor(now * 16), now));
-      } else if (e.kind === 'tornado') out.push(...SPL.tornado(e.x, e.foot, e.h, now, !e.low));
+        const endY = e.vortex ? e.vortex.foot - e.vortex.h * 0.55 : e.y;
+        out.push(...SPL.lightning(tip, [e.endX != null ? e.endX : f.x + e.dir * 1400, endY], Math.floor(now * 16), now));
+      } else if (e.kind === 'tornado') {
+        if (e.gone) return;
+        if (sustaining(f)) out.push(...wisp(A.skeleton(f.look, pose, opts(f)).wandTip, [e.x, e.foot - e.h * 0.65], now));
+        out.push(...SPL.tornado(e.x, e.foot, e.h, now, !e.low));
+        if (e.charged > 0) out.push(...SPL.charged(e.x, e.foot, e.h, now));
+      } else if (e.kind === 'poof') out.push(...SPL.poof(e.x, e.y, e.r, e.t / 0.4));
       else if (e.kind === 'flash') {
         const tip = A.skeleton(f.look, pose, opts(f)).wandTip;
         out.push(...SPL.flash(tip[0], tip[1], 150, e.t / 0.9));
@@ -662,7 +766,7 @@
     SPELL_KEYS.forEach((k) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'tbtn'; b.setAttribute('aria-label', SP[k].name);
-      b.innerHTML = SPL.icon(k) + '<i></i><b class="kbonly"><kbd>' + LETTER[k] + '</kbd></b>';
+      b.innerHTML = SPL.icon(k) + '<i></i><b class="kbonly"><kbd>' + LABEL[SPELL_CODE[k]] + '</kbd></b>';
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); unlockAudio(); b.classList.add('down'); pressSpell(k); });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => { b.addEventListener(n, () => { b.classList.remove('down'); }); });
       box.appendChild(b);
@@ -692,7 +796,7 @@
     try { if (W.WizAudio && sget(KEY.mute) === '1') W.WizAudio.setMuted(true); } catch (e) { /* ignore */ }
     $('titleOli').innerHTML = A.portrait(A.looks.oli, 'happy');
     $('titleFox').innerHTML = AR.trophy();
-    $('titleLegend').innerHTML = LEGEND; $('pauseLegend').innerHTML = LEGEND;
+    $('titleLegend').innerHTML = legend(); $('pauseLegend').innerHTML = legend();
     updateMute();
     $('btnPlay').onclick = goLadder;
     $('btnRestart').onclick = () => { G.level = 0; sdel(KEY.level); goLadder(); };
@@ -716,7 +820,7 @@
     W.addEventListener('resize', resize); W.addEventListener('orientationchange', resize);
     document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
     document.addEventListener('contextmenu', (e) => { e.preventDefault(); });
-    buildControls();
+    buildControls(); readLayout();
     loadBg(); resize(); goTitle();
     W.requestAnimationFrame(frame);
   }

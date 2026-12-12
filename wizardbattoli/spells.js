@@ -15,6 +15,8 @@
  *   flash(x, y, r, t)            Lumi: dash of white light, t 0..1 = grows then fades
  *   blinded(head, r, t)          Lumi after-effect on the enemy: white sparkles circling the eyes
  *   sparks(x, y, color, t)       hit burst, t 0..1
+ *   poof(x, y, r, t)             a spell vanishing: grey-white puffs drifting out and fading, t 0..1
+ *   charged(x, floorY, h, t)     crackles of Fulminatrix lightning round a Vortex (same x/floorY/h as tornado)
  *   icon(key)                    SVG string (viewBox 0 0 120 120): round spell button picture
  */
 (function () {
@@ -224,6 +226,30 @@
     return out;
   }
 
+  function poof(x, y, r, t) {
+    t = t == null ? 0.3 : t;
+    const out = [], fade = Math.max(0, 1 - t * t);
+    for (let i = 0; i < 7; i++) {
+      const a = (Math.PI * 2 / 7) * i + 0.4, d = r * (0.25 + 0.75 * t), pr = r * (0.42 - 0.22 * t) * (i % 2 ? 0.8 : 1);
+      out.push({ d: circle(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8, pr), fill: i % 2 ? '#C9CED8' : '#F2F4F8', stroke: O, width: 3, opacity: fade });
+    }
+    out.push({ d: circle(x, y, r * 0.45 * (1 - t)), fill: '#FFFFFF', opacity: fade });
+    return out;
+  }
+
+  function charged(x, floorY, h, t) {
+    const r = rng(Math.floor(t * 20) + 7);
+    const out = [{ d: circle(x, floorY - h * 0.5, h * (0.55 + 0.06 * Math.sin(t * 40))), fill: BOLT.yellow, opacity: 0.3 }];
+    for (let i = 0; i < 4; i++) {
+      const y0 = floorY - h * (0.1 + 0.8 * r()), y1 = floorY - h * (0.1 + 0.8 * r());
+      const w0 = h * (0.2 + 0.35 * (floorY - y0) / h), w1 = h * (0.2 + 0.35 * (floorY - y1) / h);
+      const pts = i % 2 ? zigzag([x + w0, y0], [x - w1, y1], 5, 14, r) : zigzag([x - w0, y0], [x + w1, y1], 5, 14, r);
+      out.push({ d: pathOf(pts), stroke: BOLT.dark, width: 8 });
+      out.push({ d: pathOf(pts), stroke: BOLT.yellow, width: 4 });
+    }
+    return out;
+  }
+
   // ---------- Spell icons (round buttons) ----------
   function prims(list) {
     return list.map((p) => {
@@ -255,5 +281,5 @@
       `<circle cx="60" cy="60" r="56" fill="none" stroke="${O}" stroke-width="6"/></svg>`;
   }
 
-  window.WizSpells = { SPELLS, lightning, tornado, shield, flash, blinded, sparks, twinkle, icon };
+  window.WizSpells = { SPELLS, lightning, tornado, shield, flash, blinded, sparks, poof, charged, twinkle, icon };
 })();

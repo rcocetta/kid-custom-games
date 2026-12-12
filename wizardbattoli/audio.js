@@ -1,4 +1,5 @@
 /* Wizard Batt-Oli: synthesised sound effects (Web Audio, no audio files). Adapted from taekwondo/audio.js.
+ * Sounds: zap, wind, shield, lumi, poof, hit, block, jump, ko, bell, win, lose, blip, trophy.
  * Exposes window.WizAudio = { unlock, play, setMuted, isMuted }.
  * Every call is safe: without Web Audio, or with storage blocked, it does nothing. */
 (function () {
@@ -96,6 +97,10 @@
     block: function (t, v, p) {
       tone('triangle', 1100 * p, 800 * p, t, 0.12, 0.35 * v, 0.002);
       hiss('bandpass', 3000 * p, 3000 * p, 3, t, 0.05, 0.3 * v, 0.002);
+    },
+    poof: function (t, v, p) { // a spell vanishing in a puff
+      hiss('lowpass', 1600 * p, 250 * p, 0.8, t, 0.3, 0.4 * v, 0.01);
+      tone('sine', 520 * p, 260 * p, t, 0.15, 0.12 * v, 0.005);
     },
     jump: function (t, v, p) {
       tone('sine', 300 * p, 600 * p, t, 0.12, 0.15 * v, 0.004);
