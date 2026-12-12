@@ -22,7 +22,7 @@ so `build.sh` doesn't publish it). Checked in headless Chromium (review page, du
 
 - Robe: black with a blue lining / trim. Everyone wears a **pointy hat** in the robe colour (designer's choice).
 - Title **Wizard Batt-Oli**, folder `wizardbattoli/`.
-- Spectators: mostly green robes, a few red / yellow / blue.
+- Spectators: mostly green robes (~60%), the rest in bright colours; colourful hats, scarves and flags (Oli asked for more colour).
 - Oli's wand is **frozen grey and bent 30° in the middle** (enemies: plain wooden wands).
 
 ## Game rules agreed (2026-12-12, for the game step)
@@ -39,7 +39,7 @@ so `build.sh` doesn't publish it). Checked in headless Chromium (review page, du
 | `assets.js` | `window.WizAssets`: the fighter rig copied from `taekwondo/assets.js` (same pose format, same Oli face), re-dressed: robe + skirt, bell sleeves, black clothes + shoes, pointy hat, wand in the front hand. Looks, opponents, portraits, level hat badges, wizard poses. |
 | `spells.js` | `window.WizSpells`: spell data + effects as primitives (`lightning`, `tornado`, `shield`, `flash`, `blinded`, `sparks`) and round spell button icons. |
 | `arena.js` | `window.WizArena`: round indoor arena (layers `hall`, `stands`, `floor`; `floorY` 446 in a 1200×520 scene), spectators, `trophy()` (golden fox). |
-| `Assets.html` | Review page: playable duel preview (buttons for the 4 spells, enemy level picker, "Oli wins!"), Oli's poses, the 7 enemies, faces, spells, arena, trophy, level ladder. |
+| `Assets.html` | Review page: playable duel preview (keyboard: ← → walk, ↑/Space jump, ↓ turn round, A/S/Z/X spells; spell buttons; health bars; "Enemy attacks" toggle to test blocking; enemy level picker; "Oli wins!"), Oli's poses, the 7 enemies, faces, spells, arena, trophy, level ladder. |
 | `fonts/` | Fredoka (copied from taekwondo). |
 
 ## Asset notes
@@ -47,6 +47,6 @@ so `build.sh` doesn't publish it). Checked in headless Chromium (review page, du
 - Rig additions: pose key `wand` (wand angle relative to the front forearm, − = tip up); `armFront: 1` draws the near
   arm over the head (blinded: hand over the eyes); `skeleton().wandTip` = where spells start. Expression `blind`.
 - Poses (`WizAssets.poses`): `stance`, `idle[3]`, `walkFwd[3]`, `walkBack[3]`, `windup`, `cast`, `shield`, `lumi`,
-  `hurt`, `blind`, `ko`, `win`, `bow`. Facing right; mirror with `opts.facing = -1`.
+  `hurt`, `blind`, `ko`, `win`, `bow`, `jump` / `fall` / `land`. Turning round = animate `turn` 0 → 90, flip `facing`, 90 → 0 (seamless at the front view). Facing right; mirror with `opts.facing = -1`.
 - Robe colours: `WizAssets.robes` (the golden robe and hat have white twinkles). The level-4 enemy's black robe has a
   grey lining so it doesn't look like Oli's.

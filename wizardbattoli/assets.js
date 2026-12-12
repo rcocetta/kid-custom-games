@@ -900,6 +900,12 @@
     // won: wand raised high, chest to the viewer
     win: S({ torso: -4, head: -8, fShoulder: 168, fElbow: 14, wand: -6, bShoulder: 30, bElbow: 110, bHand: 0, open: 1,
       fHip: 12, fKnee: 4, fAnkle: 8, bHip: -8, bKnee: 4, bAnkle: -12 }),
+    // jump: knees tucked going up, legs reaching down coming down, a little crouch on landing
+    jump: S({ torso: 8, head: -6, fShoulder: 118, fElbow: 40, wand: -20, bShoulder: -40, bElbow: 40, bHand: 1, open: 0.2,
+      fHip: 84, fKnee: 104, fAnkle: 24, bHip: 30, bKnee: 112, bAnkle: 20 }),
+    fall: S({ torso: 2, head: -2, fShoulder: 96, fElbow: 30, wand: -10, bShoulder: 50, bElbow: 30, bHand: 1, open: 0.2,
+      fHip: 38, fKnee: 30, fAnkle: 20, bHip: -14, bKnee: 40, bAnkle: 10 }),
+    land: D({ fHip: 18, fKnee: 34, fAnkle: -16, bHip: 10, bKnee: 34, bAnkle: -14, torso: 8, head: 2, fShoulder: -10, bShoulder: 16 }),
     // bow to the opponent before the duel
     bow: S({ torso: 38, head: 20, fShoulder: 20, fElbow: 30, wand: 60, bShoulder: 10, bElbow: 10, bHand: 1, open: 0.2,
       fHip: 6, fKnee: 0, fAnkle: 6, bHip: -6, bKnee: 0, bAnkle: -6 }),

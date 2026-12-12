@@ -11,7 +11,7 @@
  *   layers         { hall, stands, floor }: full-size SVG strings drawn back to front (hall is opaque)
  *   floorY         y where the duellists' feet stand; minX / maxX: usable x range
  *   trophy()       the golden fox statue, SVG string (viewBox 0 0 240 300)
- *   spectator(x, y, s, look)   one spectator (SVG fragment), for the review page
+ *   spectator(x, y, s, look)   one spectator (SVG fragment).  look: { skin, hair, robe, hat, scarf, flag (colour keys), cheer, wand }
  *   palette
  */
 (function () {
@@ -123,7 +123,11 @@
   // ---------- Spectators ----------
   const SKIN = ['#FFDCC2', '#F8D9B8', '#94603F', '#FFE4D3', '#C68B5E'];
   const HAIR = ['#FFD34E', '#8A5530', '#2F2B33', '#55331F', '#D9692B', '#C08A4E'];
-  const ROBE = { green: ['#5FBF6A', '#3C8A46'], red: ['#E5383B', '#A82225'], yellow: ['#FFD34E', '#E5A82A'], blue: ['#3D6FD8', '#26489A'] };
+  const ROBE = {
+    green: ['#5FBF6A', '#3C8A46'], red: ['#E5383B', '#A82225'], yellow: ['#FFD34E', '#E5A82A'], blue: ['#3D6FD8', '#26489A'],
+    orange: ['#FF8A1F', '#C25F08'], purple: ['#9B6BE0', '#6C3FB0'], pink: ['#FF8CC6', '#D9649A'], teal: ['#2EC4B6', '#1E8A80'],
+  };
+  const FUN = ['red', 'yellow', 'blue', 'orange', 'purple', 'pink', 'teal'];
 
   /** spectator at (x, y) = bench point under the body, scale s.  look: {skin, hair, robe, cheer, hat, wand} */
   function spectator(x, y, s, look) {
@@ -139,8 +143,22 @@
     // body (robe, seen from the front)
     o += path(`M${t(-24, 2)} Q${t(-26, -40)} ${t(-12, -48)} L${t(12, -48)} Q${t(26, -40)} ${t(24, 2)} Z`, rb[0], O, 3.5);
     o += path(`M${t(-6, -47)} L${t(-4, 0)} M${t(6, -47)} L${t(4, 0)}`, null, rb[1], 3);
+    // scarf in another colour
+    if (look.scarf) {
+      const sc = ROBE[look.scarf][0];
+      o += path(`M${t(-15, -46)} Q${t(0, -40)} ${t(15, -46)}`, null, O, 9 * s + 6) + path(`M${t(-15, -46)} Q${t(0, -40)} ${t(15, -46)}`, null, sc, 9 * s);
+      o += path(`M${t(8, -44)} L${t(12, -24)} L${t(4, -24)} Z`, sc, O, 2.5);
+    }
+    // waving flag
+    if (look.flag && !look.cheer) {
+      const fc = ROBE[look.flag];
+      o += limb(`M${t(18, -36)} L${t(30, -58)}`, rb[0], 9 * s);
+      o += path(`M${t(30, -56)} L${t(30, -112)}`, null, O, 6 * s + 2) + path(`M${t(30, -56)} L${t(30, -112)}`, null, '#9A6A44', 4 * s);
+      o += path(`M${t(30, -112)} Q${t(46, -108)} ${t(62, -100)} L${t(30, -86)} Z`, fc[0], O, 2.5);
+      o += path(`M${t(34, -104)} L${t(48, -101)}`, null, fc[1], 2.5);
+    }
     // wand raised with a sparkle
-    if (look.wand && !look.cheer) {
+    if (look.wand && !look.cheer && !look.flag) {
       o += limb(`M${t(18, -36)} L${t(30, -58)}`, rb[0], 9 * s);
       o += path(`M${t(30, -60)} L${t(38, -92)}`, null, O, 7 * s) + path(`M${t(30, -60)} L${t(38, -92)}`, null, '#8A5A34', 4 * s);
       o += twinkle(x + 40 * s, y - 98 * s, 8 * s, '#FFF4C2', 2);
@@ -149,8 +167,11 @@
     const hx = x, hy = y - 66 * s, hrr = 19 * s;
     o += `<circle cx="${f1(hx)}" cy="${f1(hy)}" r="${f1(hrr)}" fill="${sk}" stroke="${O}" stroke-width="3.5"/>`;
     if (look.hat) {
-      o += path(`M${t(-17, -78)} Q${t(-8, -104)} ${t(2, -122)} Q${t(-4, -130)} ${t(-16, -132)} Q${t(4, -138)} ${t(10, -120)} Q${t(14, -100)} ${t(17, -78)} Z`, rb[0], O, 3);
-      o += path(`M${f1(hx - 28 * s)} ${f1(hy - 12 * s)} Q${f1(hx)} ${f1(hy - 4 * s)} ${f1(hx + 28 * s)} ${f1(hy - 12 * s)} Q${f1(hx)} ${f1(hy - 22 * s)} ${f1(hx - 28 * s)} ${f1(hy - 12 * s)} Z`, rb[0], O, 3);
+      const hc = ROBE[look.hat] || rb;
+      o += path(`M${t(-17, -78)} Q${t(-8, -104)} ${t(2, -122)} Q${t(-4, -130)} ${t(-16, -132)} Q${t(4, -138)} ${t(10, -120)} Q${t(14, -100)} ${t(17, -78)} Z`, hc[0], O, 3);
+      o += path(`M${t(-15, -86)} Q${t(0, -91)} ${t(15, -86)}`, null, hc[1], 4 * s + 1);
+      o += path(`M${f1(hx - 28 * s)} ${f1(hy - 12 * s)} Q${f1(hx)} ${f1(hy - 4 * s)} ${f1(hx + 28 * s)} ${f1(hy - 12 * s)} Q${f1(hx)} ${f1(hy - 22 * s)} ${f1(hx - 28 * s)} ${f1(hy - 12 * s)} Z`, hc[0], O, 3);
+      o += star5(hx - 2 * s, hy - 40 * s, 5 * s, '#FFF1B8', 1.6);
     } else {
       o += path(`M${t(-19, -62)} Q${t(-22, -92)} ${t(0, -88)} Q${t(22, -92)} ${t(19, -62)} Q${t(10, -76)} ${t(0, -72)} Q${t(-10, -76)} ${t(-19, -62)} Z`, hr, O, 3);
     }
@@ -188,8 +209,11 @@
         const robeR = r();
         people.push({ x, y, look: {
           skin: SKIN[Math.floor(r() * SKIN.length)], hair: HAIR[Math.floor(r() * HAIR.length)],
-          robe: robeR < 0.8 ? 'green' : ['red', 'yellow', 'blue'][Math.floor(r() * 3)],
-          cheer: r() < 0.3, hat: r() < 0.45, wand: r() < 0.3,
+          robe: robeR < 0.62 ? 'green' : FUN[Math.floor(r() * FUN.length)],
+          cheer: r() < 0.3, wand: r() < 0.25,
+          hat: r() < 0.6 ? (r() < 0.35 ? 'green' : FUN[Math.floor(r() * FUN.length)]) : null,
+          scarf: r() < 0.35 ? FUN[Math.floor(r() * FUN.length)] : null,
+          flag: r() < 0.2 ? FUN[Math.floor(r() * FUN.length)] : null,
         } });
       }
       people.sort((a, b) => a.y - b.y).forEach((p) => { s += spectator(p.x, p.y, row.s, p.look); });
