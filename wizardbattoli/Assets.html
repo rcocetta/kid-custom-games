@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wizard Batt-Oli · Assets</title>
+<style>
+  @font-face { font-family: 'Fredoka'; src: url('fonts/Fredoka.ttf') format('truetype'); font-weight: 300 700; font-display: swap; }
+  :root {
+    --bg: #F3EEFF; --card: #FFFFFF; --ink: #2E2A36; --muted: #776F8A; --line: #E2D8F5;
+    --accent: #2F7BEA; --accent-dark: #1E56B0; --radius: 28px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Fredoka', ui-rounded, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 32px 16px 4px; text-align: center; }
+  h1 {
+    margin: 0; font-size: clamp(40px, 8vw, 72px); font-weight: 700; letter-spacing: 1px;
+    color: #4FA0FF; -webkit-text-stroke: clamp(6px, 1.4vw, 11px) var(--ink); paint-order: stroke fill;
+  }
+  h1 .oli { color: #FFD34E; }
+  header p { margin: 6px 0 0; color: var(--muted); font-size: 18px; }
+  main { max-width: 1160px; margin: 0 auto; padding: 16px; }
+  section { margin: 28px 0 44px; }
+  h2 {
+    display: inline-flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 600; margin: 0 0 16px;
+    background: var(--card); padding: 8px 20px; border-radius: 999px; box-shadow: 0 4px 0 var(--line);
+  }
+  .note { color: var(--muted); font-size: 15px; margin: -6px 0 14px 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+  .grid.wide { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .card { background: var(--card); border-radius: var(--radius); padding: 12px; box-shadow: 0 6px 0 var(--line); border: 3px solid var(--line); text-align: center; }
+  .card h3 { margin: 8px 4px 2px; font-size: 18px; font-weight: 600; }
+  .card p { margin: 0 4px; color: var(--muted); font-size: 14px; }
+  .stage { background: linear-gradient(#E9E4F7, #F8F6FD 75%, #CFD2D8 75%); border-radius: 18px; overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; }
+  .dark { background: linear-gradient(#4A3F70, #5E5287); }
+  .chip-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+  .swatch { display: inline-block; width: 28px; height: 28px; border-radius: 8px; border: 3px solid var(--ink); vertical-align: middle; }
+
+  /* Duel preview */
+  .preview { padding: 12px; }
+  #duel { display: block; width: 100%; aspect-ratio: 1200 / 520; border-radius: 20px; background: #5E5287; }
+  .controls { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: center; justify-content: center; }
+  .spell-btn { background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; font: inherit; color: var(--ink); }
+  .spell-btn svg { width: 76px; height: 76px; transition: transform 0.15s; }
+  .spell-btn:hover svg, .spell-btn:focus-visible svg { transform: scale(1.08) rotate(-4deg); }
+  .spell-btn b { font-size: 16px; font-weight: 600; }
+  .spell-btn small { color: var(--muted); font-size: 13px; }
+  button.pill, select {
+    font: inherit; font-size: 16px; font-weight: 600; background: var(--accent); color: #fff; border: 0;
+    padding: 8px 18px; border-radius: 999px; cursor: pointer; box-shadow: 0 5px 0 var(--accent-dark);
+  }
+  select { background: #fff; color: var(--ink); border: 3px solid var(--line); box-shadow: none; }
+  button.pill:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--accent-dark); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Wizard Batt-<span class="oli">Oli</span></h1>
+  <p>Assets for review: wizards, spells, arena and trophy</p>
+</header>
+
+<main>
+  <section>
+    <h2>🪄 Try the spells</h2>
+    <p class="note">Press a spell. Defendo: the enemy attacks and Oli's shield takes most of it (he only gets 20% of the damage).</p>
+    <div class="card preview">
+      <canvas id="duel" width="1200" height="520"></canvas>
+      <div class="controls" id="spellButtons"></div>
+      <div class="controls">
+        <label>Enemy: <select id="level"></select></label>
+        <button class="pill" id="reroll">New face</button>
+        <button class="pill" id="winBtn">Oli wins!</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>🧙 Oli the wizard</h2>
+    <p class="note">Black robe with a blue lining, black shirt, trousers and shoes, pointy hat, wand in the front hand.</p>
+    <div class="grid" id="oliPoses"></div>
+  </section>
+
+  <section>
+    <h2>⚔️ The enemies: one robe colour per level</h2>
+    <div class="grid" id="enemies"></div>
+  </section>
+
+  <section>
+    <h2>🙂 Faces (for menus and the score bar)</h2>
+    <div class="grid" id="portraits"></div>
+  </section>
+
+  <section>
+    <h2>✨ Spells</h2>
+    <div class="grid wide" id="spells"></div>
+  </section>
+
+  <section>
+    <h2>🏟️ The arena</h2>
+    <p class="note">Indoors, round: grey floor, short red / yellow / blue wall, spectators in green robes (a few in other colours).</p>
+    <div class="card"><div class="stage" id="arena"></div></div>
+  </section>
+
+  <section>
+    <h2>🏆 The trophy: a golden fox</h2>
+    <div class="grid wide">
+      <div class="card"><div class="stage dark" id="trophy" style="padding:16px 30px 6px"></div><h3>Golden fox</h3><p>Won after the final level</p></div>
+      <div class="card"><div class="stage" id="ladder" style="padding:14px"></div><h3>Level ladder</h3><p>One hat per level</p></div>
+    </div>
+  </section>
+</main>
+
+<script src="assets.js"></script>
+<script src="spells.js"></script>
+<script src="arena.js"></script>
+<script>
+(function () {
+  'use strict';
+  const A = window.WizAssets, S = window.WizSpells, AR = window.WizArena;
+  const $ = (id) => document.getElementById(id);
+  const oli = A.looks.oli;
+  const svgOf = (prims, vb) => A.toSvg(prims, vb);
+  const LEVELS = A.levels;
+
+  // ---------- Oli poses ----------
+  const POSE_LIST = [
+    ['stance', 'Ready', 'normal'], ['windup', 'Charge', 'fierce'], ['cast', 'Cast!', 'fierce'],
+    ['shield', 'Defendo', 'fierce'], ['lumi', 'Lumi', 'happy'], ['hurt', 'Hit', 'hurt'],
+    ['blind', 'Blinded', 'blind'], ['ko', 'Knocked out', 'ko'], ['win', 'Winner', 'happy'], ['bow', 'Bow', 'normal'],
+  ];
+  const VB = '-210 -420 440 440';
+  $('oliPoses').innerHTML = POSE_LIST.map(([k, name, ex]) =>
+    `<div class="card"><div class="stage">${svgOf(A.drawFighter(oli, A.poses[k], { expression: ex }), VB)}</div><h3>${name}</h3><p>${k}</p></div>`).join('') +
+    `<div class="card"><div class="stage">${svgOf(A.drawFighter(oli, A.poses.stance, { facing: -1 }), VB)}</div><h3>Facing left</h3><p>mirrored</p></div>` +
+    `<div class="card"><div class="stage">${svgOf(A.drawFighter(oli, Object.assign({}, A.poses.stance, { turn: 90 }), {}), VB)}</div><h3>Front</h3><p>turn 90</p></div>`;
+
+  // ---------- Enemies ----------
+  let seed = 3;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const enemyLooks = LEVELS.map((l) => A.randomOpponent(l.key, rand));
+  $('enemies').innerHTML = LEVELS.map((l, i) =>
+    `<div class="card"><div class="stage">${svgOf(A.drawFighter(enemyLooks[i], A.poses.stance, { facing: -1, expression: 'fierce' }), VB)}</div>` +
+    `<h3><span class="swatch" style="background:${l.color}"></span> ${l.title}</h3><p>${l.name} robe · ${enemyLooks[i].name}</p></div>`).join('');
+
+  // ---------- Portraits ----------
+  const EXPR = ['normal', 'fierce', 'hurt', 'blind', 'happy', 'ko'];
+  $('portraits').innerHTML = EXPR.map((e) => `<div class="card"><div class="stage">${A.portrait(oli, e)}</div><h3>Oli</h3><p>${e}</p></div>`).join('') +
+    LEVELS.map((l, i) => `<div class="card"><div class="stage">${A.portrait(enemyLooks[i], 'fierce')}</div><h3>${enemyLooks[i].name}</h3><p>${l.title}</p></div>`).join('');
+
+  // ---------- Spells ----------
+  const SPELL_ART = {
+    fulminatrix: () => svgOf(S.lightning([20, 110], [400, 90], 5, null), '0 0 420 200'),
+    vortex: () => svgOf(S.tornado(210, 190, 170, 0.4), '0 0 420 200'),
+    defendo: () => svgOf(S.shield(210, 100, 88, 0.3), '0 0 420 200'),
+    lumi: () => svgOf(S.flash(210, 100, 95, 0.3), '0 0 420 200'),
+  };
+  const spellText = (sp) => sp.key === 'defendo' ? 'You only get 20% of the damage' : sp.key === 'lumi' ? `${sp.damage} damage + enemy blind for ${sp.blind} s` : `${sp.damage} damage`;
+  $('spells').innerHTML = S.SPELLS.map((sp) =>
+    `<div class="card"><div class="stage dark">${SPELL_ART[sp.key]()}</div><h3>${sp.name}</h3><p>${sp.what}: ${spellText(sp)}</p></div>`).join('') +
+    `<div class="card"><div class="stage">${(() => {
+      const look = enemyLooks[2], prims = A.drawFighter(look, A.poses.blind, { facing: -1, expression: 'blind' });
+      const sk = A.skeleton(look, A.poses.blind, { facing: -1 });
+      return svgOf(prims.concat(S.blinded(sk.head, sk.headR, 0.4)), VB);
+    })()}</div><h3>Blinded</h3><p>After Lumi: 5 seconds</p></div>` +
+    `<div class="card"><div class="stage" style="display:flex;justify-content:center;gap:8px;padding:18px 6px">${S.SPELLS.map((sp) => `<div style="width:22%">${S.icon(sp.key)}</div>`).join('')}</div><h3>Spell buttons</h3><p>For the touch screen</p></div>`;
+
+  // ---------- Arena, trophy, ladder ----------
+  $('arena').innerHTML = AR.arena();
+  $('trophy').innerHTML = AR.trophy();
+  $('ladder').innerHTML = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${LEVELS.map((l) =>
+    `<div>${A.levelBadge(l.key)}<div style="font-size:13px">${l.title}</div></div>`).join('')}</div>`;
+
+  // ---------- Duel preview (canvas) ----------
+  const cv = $('duel'), ctx = cv.getContext('2d');
+  const imgs = {};
+  ['hall', 'stands', 'floor'].forEach((k) => {
+    const im = new Image();
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(AR.layers[k].replace('<svg ', '<svg width="1200" height="520" '));
+    imgs[k] = im;
+  });
+  const sel = $('level');
+  sel.innerHTML = LEVELS.map((l, i) => `<option value="${i}">${l.title}: ${l.name}</option>`).join('');
+  let enemy = enemyLooks[0];
+  sel.onchange = () => { enemy = enemyLooks[+sel.value]; };
+  $('reroll').onclick = () => { enemyLooks[+sel.value] = A.randomOpponent(LEVELS[+sel.value].key); enemy = enemyLooks[+sel.value]; };
+
+  const SC = 0.6, FY = AR.floorY, OX = 330, EX = 870;
+  const ease = (t) => t * t * (3 - 2 * t);
+  // timeline: [[time, pose], ...] -> pose at time t
+  function track(keys, t) {
+    if (t <= keys[0][0]) return keys[0][1];
+    for (let i = 1; i < keys.length; i++) {
+      if (t <= keys[i][0]) {
+        const [t0, a] = keys[i - 1], [t1, b] = keys[i];
+        return A.lerpPose(a, b, ease((t - t0) / (t1 - t0)));
+      }
+    }
+    return keys[keys.length - 1][1];
+  }
+  const P = A.poses;
+  const CAST = [[0, P.stance], [0.35, P.windup], [0.5, P.cast], [1.2, P.cast], [1.6, P.stance]];
+  let anim = null; // { spell, start }
+  const buttons = $('spellButtons');
+  buttons.innerHTML = S.SPELLS.map((sp) => `<button class="spell-btn" data-k="${sp.key}">${S.icon(sp.key)}<b>${sp.name}</b><small>${sp.key === 'defendo' ? 'shield' : sp.damage + ' damage'}</small></button>`).join('');
+  buttons.onclick = (e) => { const b = e.target.closest('.spell-btn'); if (b) anim = { spell: b.dataset.k, start: performance.now() / 1000 }; };
+  $('winBtn').onclick = () => { anim = { spell: 'win', start: performance.now() / 1000 }; };
+
+  function idle(now, off) { const f = A.poses.idle; const k = Math.floor((now + off) / 0.26) % 3; return A.lerpPose(f[k], f[(k + 1) % 3], ((now + off) / 0.26) % 1); }
+  function text(str, x, y, color, size) {
+    ctx.font = `700 ${size || 44}px Fredoka, sans-serif`;
+    ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+    ctx.lineWidth = 9; ctx.strokeStyle = '#2E2A36'; ctx.strokeText(str, x, y);
+    ctx.fillStyle = color; ctx.fillText(str, x, y);
+  }
+
+  function frame() {
+    const now = performance.now() / 1000;
+    ctx.clearRect(0, 0, 1200, 520);
+    ['hall', 'stands', 'floor'].forEach((k) => { if (imgs[k].complete) ctx.drawImage(imgs[k], 0, 0, 1200, 520); });
+    let oPose = idle(now, 0), ePose = idle(now, 0.4), oEx = 'normal', eEx = 'fierce', fx = [], label = null;
+    const t = anim ? now - anim.start : 99;
+    const sp = anim && anim.spell;
+    if (sp === 'fulminatrix' || sp === 'vortex') {
+      oPose = track(CAST, t); oEx = t < 1.6 ? 'fierce' : 'normal';
+    }
+    if (sp === 'fulminatrix' && t < 1.9) {
+      if (t > 0.5 && t < 1.15) {
+        const tip = A.skeleton(oli, oPose, { x: OX, y: FY, scale: SC }).wandTip;
+        fx.push(...S.lightning(tip, [EX - 20, FY - 120], Math.floor(now * 16), now));
+      }
+      if (t > 0.55) { ePose = track([[0.55, P.hurt], [1.4, P.hurt], [1.9, P.stance]], t); eEx = t < 1.5 ? 'hurt' : 'fierce'; }
+      if (t > 0.55 && t < 1.6) label = ['-8', EX, FY - 240 - (t - 0.55) * 40, '#FFE53B'];
+    }
+    if (sp === 'vortex' && t < 2.4) {
+      if (t > 0.5 && t < 1.5) {
+        const k = Math.min(1, (t - 0.5) / 0.8);
+        fx.push(...S.tornado(OX + 110 + (EX - OX - 130) * k, FY + 4, 150, now));
+      }
+      if (t > 1.3) { ePose = track([[1.3, P.hurt], [1.9, P.hurt], [2.4, P.stance]], t); eEx = t < 2 ? 'hurt' : 'fierce'; }
+      if (t > 1.3 && t < 2.2) label = ['-6', EX, FY - 240 - (t - 1.3) * 40, '#FFFFFF'];
+    }
+    if (sp === 'defendo' && t < 2.2) {
+      ePose = track(CAST, t); eEx = 'fierce';
+      oPose = track([[0, P.stance], [0.25, P.shield], [1.5, P.shield], [1.9, P.stance]], t); oEx = 'fierce';
+      if (t > 0.25 && t < 1.6) fx.push(...S.shield(OX + 120, FY - 130, 125, now));
+      if (t > 0.5 && t < 1.15) {
+        const tip = A.skeleton(enemy, ePose, { x: EX, y: FY, scale: SC, facing: -1 }).wandTip;
+        fx.push(...S.lightning(tip, [OX + 140, FY - 140], Math.floor(now * 16), now));
+      }
+      if (t > 0.55 && t < 1.8) label = ['BLOCKED! -1.6', OX + 40, FY - 300, '#8FD8FF'];
+    }
+    if (sp === 'lumi' && t < 6.2) {
+      oPose = track([[0, P.stance], [0.3, P.lumi], [0.9, P.lumi], [1.3, P.stance]], t); oEx = t < 1.2 ? 'happy' : 'normal';
+      if (t > 0.3 && t < 1.2) {
+        const tip = A.skeleton(oli, oPose, { x: OX, y: FY, scale: SC }).wandTip;
+        fx.push(...S.flash(tip[0], tip[1], 150, (t - 0.3) / 0.9));
+      }
+      if (t > 0.5 && t < 5.5) { ePose = track([[0.5, P.hurt], [0.8, P.blind]], t); eEx = 'blind'; }
+      else if (t >= 5.5) { ePose = track([[5.5, P.blind], [6.2, P.stance]], t); }
+      if (t > 0.5 && t < 1.5) label = ['-4', EX, FY - 240 - (t - 0.5) * 40, '#FFFFFF'];
+      if (t > 0.8 && t < 5.5) label = label || [`blind ${Math.ceil(5.5 - t)}`, EX, FY - 260, '#FFF4C2'];
+    }
+    if (sp === 'win') {
+      ePose = track([[0, P.hurt], [0.5, P.ko]], t); eEx = 'ko';
+      oPose = track([[0, P.stance], [0.6, P.win]], t); oEx = 'happy';
+    }
+    A.drawToCanvas(ctx, A.drawFighter(enemy, ePose, { x: EX, y: FY, scale: SC, facing: -1, expression: eEx }));
+    A.drawToCanvas(ctx, A.drawFighter(oli, oPose, { x: OX, y: FY, scale: SC, expression: oEx }));
+    if (sp === 'lumi' && t > 0.5 && t < 5.5) {
+      const sk = A.skeleton(enemy, ePose, { x: EX, y: FY, scale: SC, facing: -1 });
+      fx.push(...S.blinded(sk.head, sk.headR, now));
+    }
+    A.drawToCanvas(ctx, fx);
+    if (label) text(label[0], label[1], label[2], label[3]);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
