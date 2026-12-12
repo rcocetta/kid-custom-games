@@ -3,8 +3,18 @@
 1-player vs CPU side-view wizard duel (like Taekwondo Master, but with spells). Oli is a wizard in a black robe
 with a blue lining; he beats 7 enemy wizards one after the other (robe colour = level) and wins a golden fox trophy.
 
-**Status (2026-12-12):** assets + review page (`Assets.html`) done, waiting for review. No game yet (no `index.html`,
-so `build.sh` doesn't publish it). Checked in headless Chromium (review page, duel preview of every spell; no errors).
+**Status (2026-12-12):** assets **approved**; next step is the game. No game yet (no `index.html`, so `build.sh` doesn't
+publish it). Branch `wizard-battoli` (pushed, no PR yet). Checked in headless Chromium only (review page + scripted
+duel checks of every spell and dodge; no errors). Not tried on a phone.
+
+**Next session (build the game):** `index.html` + `game.js` using the shell of the other games (copy from
+`flappyoli/` / `taekwondo/`): splash with outlined title "Wizard Batt-Oli" + `.home-btn`, `cover.svg` (400×260,
+composed from these assets: Oli casting Fulminatrix in the arena), `<meta name="game-order">` after Flappy Oli,
+level ladder (7 robes) -> duel -> golden fox trophy, CPU that gets better by level (casting + blocking, same
+health), touch controls (joystick: walk/jump/duck + 4 spell buttons from `WizSpells.icon`), sound toggle,
+`wizardbattoli:` localStorage keys with a reset button. The duel logic in `Assets.html` (preview script: movement,
+jump, duck, turn, height checks, zap/frizz, blind, block) is the prototype to lift into `game.js`. Then
+`./build.sh`, screenshots at 844×390, 667×320 and desktop, push and open a PR (the user merges).
 
 ## The brief (from the designer)
 
