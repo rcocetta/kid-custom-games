@@ -66,7 +66,7 @@
     <p class="note"><b>← →</b> walk · <b>↑</b> or <b>Space</b> jump · <b>↓</b> duck (hold) · <b>T</b> turn round · <b>A</b> Fulminatrix · <b>S</b> Vortex · <b>Z</b> Defendo (block) · <b>X</b> Lumi.
       Tick "Enemy attacks" to test Defendo: block just as the spell arrives and you only take 20% of the damage. Jump over the enemy and both turn round.<br>
       <b>Height matters:</b> spells fly at the height they were cast. Standing: head height (duck under it). Ducking: low (jump over it).
-      Fulminatrix hits instantly; Vortex flies slowly, high or low. Hold ↓ while casting to cast low.</p>
+      Fulminatrix hits instantly. Vortex flies slowly: cast on the ground it rolls along the floor (jump over it), cast in a jump it flies at head height (duck under it). Hold ↓ while casting Fulminatrix to cast it low.</p>
     <div class="card preview">
       <canvas id="duel" width="1200" height="520"></canvas>
       <div class="controls" id="spellButtons"></div>
@@ -306,9 +306,11 @@
       }
       if (k === 'vortex' && t > SP.vortex.castAt && !f.done.tw) {
         f.done.tw = true;
-        // low: rolls on the floor, 100 tall (jump over it); high: floats from head height up (duck under it)
-        const foot = low ? FY + 4 : headY + 20;
-        fx.push({ kind: 'tornado', owner: f, x: f.x + f.facing * 90, dir: f.facing, t: 0, foot, h: low ? 104 : 124, low });
+        // cast on the ground (standing or ducking): rolls along the floor, ~100 tall (jump over it);
+        // cast in the air: floats at head height (duck under it)
+        const floor = f.y === 0;
+        const foot = floor ? FY + 4 : FY - 134;
+        fx.push({ kind: 'tornado', owner: f, x: f.x + f.facing * 90, dir: f.facing, t: 0, foot, h: floor ? 104 : 124, low: floor });
       }
       if (k === 'lumi' && t > 0.3 && !f.done.flash) {
         f.done.flash = true;
