@@ -1,7 +1,7 @@
 # Flappy Oli — working state
 
 Flappy-style game (genre: tap to flap through gaps) with our own original drawings: Oli flies over the
-Antibes seafront with strapped-on feathery wings, avoiding pine trees / mountains (bottom) and icicles (top).
+Antibes seafront with strapped-on feathery wings, avoiding parasol pines / mountains (bottom) and icicles (top).
 
 **Status (2026-12-12):** assets step. `assets.js` + `Assets.html` (review page with a small playable preview)
 are done and waiting for review. No `index.html` yet, so `build.sh` does not publish the folder.
@@ -9,7 +9,7 @@ are done and waiting for review. No `index.html` yet, so `build.sh` does not pub
 ## Agreed rules (for the game step)
 
 - Space / ↑ / tap = flap. Background: Antibes like Jump n Duck, **without mountains** (sea, old town, boat, sun, clouds, promenade).
-- Obstacles: pine trees and mountains from the ground, icicles hanging from the top.
+- Obstacles: parasol pines (not pointy firs, user's choice) and mountains from the ground, icicles hanging from the top.
   Start **staggered** (one obstacle at a time, top or bottom) so it's easy, then **pairs** with a gap,
   then pairs closer and closer together. Plenty of easy play time before it gets hard.
 - Bumping an obstacle: hurt look, a heart is lost, short blink (can't be hurt again), no death.
@@ -30,6 +30,6 @@ are done and waiting for review. No `index.html` yet, so `build.sh` does not pub
 
 - `oli(pose)`: `up`/`mid`/`down` flap frames (arms flap with the wings), `hurt`, `gameover`; `{strong: true}` for flap frames.
   Shared viewBox `oliViewBox` (-40 -16 216 252), body centre ~(100,120). Rotate on the canvas by vertical speed.
-- Obstacles are generated at an exact height `h` (`pine(h, 'fir'|'umbrella')`, `mountain(h)`, `icicle(h)`); bottom of the
+- Obstacles are generated at an exact height `h` (`pine(h)` = parasol pine, `mountain(h)`, `icicle(h)`); bottom of the
   viewBox = ground for ground obstacles, top = top of the screen for icicles. Cache images per rounded height.
 - `heart(full)`, `ouch()`, `feather()`, `cloud()` are new; everything else matches the jumpnduck style.

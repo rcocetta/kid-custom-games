@@ -18,12 +18,12 @@
  *                         Oli flying upright with strapped-on feathery wings, flapping his arms too.
  *                         All poses share oliViewBox {x:-40, y:-16, w:216, h:252}; body centre ~(100,120).
  *                         strong = muscly power-up look (flap frames only).
- * pine(h, variant)        ground obstacle, exactly h tall; variant 'fir' (default) | 'umbrella'. 120 wide.
+ * pine(h)                ground obstacle: parasol pine (Cap d'Antibes), exactly h tall, 120 wide.
  * mountain(h)             ground obstacle, snowy peak, exactly h tall, 140 wide.
  *                         Ground obstacles: viewBox "-4 -4 (w+8) (h+4)"; bottom edge of the viewBox = ground.
  * icicle(h)               ceiling obstacle: icicles hanging from a snowy ledge, longest tip at y = h, 120 wide.
  *                         viewBox "-4 0 128 (h+4)"; top edge of the viewBox = top of the screen.
- * obstacleWidth           { fir, umbrella, mountain, icicle } widths in the same units as h.
+ * obstacleWidth           { pine, mountain, icicle } widths in the same units as h.
  * food(kind)              foodKinds: chicken, broccoli, carrot, steak (+100). viewBox '4 0 96 100'.
  * book()                  red book collectible (+200, "LEARN!"), same framing as food.
  * scorePopup(points, label, ribbon)   "+100 EAT WELL!" popup, viewBox 220 x 130.
@@ -801,42 +801,17 @@
   // and the BOTTOM edge of the viewBox (y = h) is the ground. Ceiling obstacles: viewBox
   // "-4 0 (w+8) (h+4)": the TOP edge (y = 0) is the top of the screen, the tip is at y = h.
   const PN = {
-    needle: '#3E9E5A', needleShade: '#2C7E45', needleShine: '#76CC8F',
     trunk: '#9A6234', trunkShade: '#7A4A24',
     crown: '#5AA34F', crownShade: '#41853A', crownShine: '#8ACB7C',
   };
   const MT = { rock: '#8FA3C8', rockShade: '#6F80A6', line: '#56658A', snow: '#FFFFFF', snowShade: '#DCE6F5' };
   const ICE = { ice: '#BDEBFF', iceShade: '#86CFF0', shine: '#FFFFFF', snow: '#FFFFFF', snowShade: '#D6E9F7', cheek: '#9FD8FF' };
-  Object.assign(C, { pine: PN.needle, trunk: PN.trunk, mountain: MT.rock, ice: ICE.ice });
+  Object.assign(C, { pine: PN.crown, trunk: PN.trunk, mountain: MT.rock, ice: ICE.ice });
 
-  const OBSTACLE_W = { fir: 120, umbrella: 120, mountain: 140, icicle: 120 };
+  const OBSTACLE_W = { pine: 120, mountain: 140, icicle: 120 };
 
   // Friendly face (same as on the food), scaled; (x, y) = between the eyes.
   const face = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">${foodFace(0, 0)}</g>`;
-
-  function firTree(h) {
-    const cx = 60, trunkH = 24, foot = h - trunkH + 6; // bottom of the branches
-    const n = Math.max(2, Math.round(foot / 50));
-    const s = foot / (n + 0.6), tH = s * 1.6;
-    let tiers = '';
-    for (let i = n - 1; i >= 0; i--) {         // bottom tier first, upper tiers hang over it
-      const yt = i * s, yb = yt + tH;
-      const w = 26 + 30 * Math.min(1, (i + 1) / 3);
-      tiers +=
-        `<path d="M${cx} ${f1(yt)} C${f1(cx + w * 0.3)} ${f1(yt + tH * 0.3)} ${f1(cx + w * 0.75)} ${f1(yb - tH * 0.35)} ${f1(cx + w)} ${f1(yb - 6)} ` +
-        `Q${f1(cx + w + 3)} ${f1(yb + 2)} ${f1(cx + w * 0.55)} ${f1(yb + 1)} Q${f1(cx + w * 0.28)} ${f1(yb + 7)} ${cx} ${f1(yb + 2)} ` +
-        `Q${f1(cx - w * 0.28)} ${f1(yb + 7)} ${f1(cx - w * 0.55)} ${f1(yb + 1)} Q${f1(cx - w - 3)} ${f1(yb + 2)} ${f1(cx - w)} ${f1(yb - 6)} ` +
-        `C${f1(cx - w * 0.75)} ${f1(yb - tH * 0.35)} ${f1(cx - w * 0.3)} ${f1(yt + tH * 0.3)} ${cx} ${f1(yt)} Z" ` +
-        `fill="${PN.needle}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>` +
-        `<path d="M${f1(cx + w * 0.5)} ${f1(yb - 4)} Q${f1(cx + w * 0.25)} ${f1(yb)} ${cx} ${f1(yb - 3)}" fill="none" stroke="${PN.needleShade}" stroke-width="4" stroke-linecap="round"/>` +
-        `<path d="M${f1(cx - 6)} ${f1(yt + 12)} Q${f1(cx - w * 0.35)} ${f1(yt + tH * 0.45)} ${f1(cx - w * 0.6)} ${f1(yb - tH * 0.2)}" fill="none" stroke="${PN.needleShine}" stroke-width="3.5" stroke-linecap="round"/>`;
-    }
-    const trunk =
-      `<rect x="${cx - 11}" y="${f1(foot - 10)}" width="22" height="${f1(h - foot + 14)}" rx="4" fill="${PN.trunk}" stroke="${O}" stroke-width="${SW}"/>` +
-      `<path d="M${cx + 4} ${f1(foot + 2)} L${cx + 4} ${h - 2}" stroke="${PN.trunkShade}" stroke-width="3" stroke-linecap="round"/>`;
-    const fy = (n - 1) * s + tH * 0.55;
-    return trunk + tiers + face(cx, f1(fy), 1.35);
-  }
 
   // Umbrella pine (the parasol pines of Cap d'Antibes): bendy trunk, wide flat crown on top.
   function umbrellaPine(h) {
@@ -858,13 +833,11 @@
     );
   }
 
-  /** Pine tree standing on the ground, exactly h tall. variant: 'fir' (pointy, default) | 'umbrella'. */
-  function pine(h = 200, variant = 'fir') {
-    if (variant !== 'umbrella') variant = 'fir';
+  /** Parasol pine standing on the ground, exactly h tall, 120 wide: bendy trunk, wide flat crown on top. */
+  function pine(h = 200) {
     h = Math.max(70, Math.round(h));
-    const w = OBSTACLE_W[variant];
-    const body = variant === 'umbrella' ? umbrellaPine(h) : firTree(h);
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 ${w + 8} ${h + 4}" class="sprite obstacle pine pine-${variant}">${body}</svg>`;
+    const w = OBSTACLE_W.pine;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 ${w + 8} ${h + 4}" class="sprite obstacle pine">${umbrellaPine(h)}</svg>`;
   }
 
   /** Snowy mountain peak standing on the ground, exactly h tall, 140 wide. */
@@ -995,7 +968,6 @@
     oliViewBox: OLI_VIEWBOX,
     kidFace,
     pine,
-    pineVariants: ['fir', 'umbrella'],
     mountain,
     icicle,
     obstacleWidth: OBSTACLE_W,

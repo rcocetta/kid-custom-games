@@ -160,8 +160,7 @@
   // Obstacles: drawn at exact heights; card shows a short and a tall one side by side, same scale
   const S = 0.62;
   const sized = (svg, w, h) => svg.replace('<svg ', `<svg style="width:${w * S}px;height:${h * S}px" `);
-  card('ground-grid', row([sized(A.pine(300), 128, 304), sized(A.pine(150), 128, 154)]), 'Pine tree', 'Any height; face on the lowest branches', { stage: 'ground', cls: 'wide-ish' });
-  card('ground-grid', row([sized(A.pine(300, 'umbrella'), 128, 304), sized(A.pine(140, 'umbrella'), 128, 144)]), 'Umbrella pine', 'The parasol pines of Cap d\'Antibes (optional)', { stage: 'ground' });
+  card('ground-grid', row([sized(A.pine(300), 128, 304), sized(A.pine(140), 128, 144)]), 'Parasol pine', 'The pines of Cap d\'Antibes, any height', { stage: 'ground' });
   card('ground-grid', row([sized(A.mountain(300), 148, 304), sized(A.mountain(130), 148, 134)]), 'Mountain', 'Snowy peak, any height', { stage: 'ground' });
   card('top-grid', row([sized(A.icicle(300), 128, 304), sized(A.icicle(140), 128, 144)]), 'Icicles', 'Hanging from a snowy ledge at the top, shivering', { stage: 'ceiling' });
   document.querySelectorAll('#ground-grid .stage, #top-grid .stage').forEach((s) => (s.style.height = '220px'));
@@ -225,7 +224,7 @@
   const STEP = 10;
   const obsImg = (type, h) => {
     h = Math.round(h / STEP) * STEP;
-    const svg = type === 'icicle' ? A.icicle(h) : type === 'mountain' ? A.mountain(h) : A.pine(h, type);
+    const svg = type === 'icicle' ? A.icicle(h) : type === 'mountain' ? A.mountain(h) : A.pine(h);
     return { i: load(`${type}-${h}`, svg), h };
   };
 
@@ -247,7 +246,7 @@
     const n = st.obs.length;
     const pair = n > 6;
     const gapTop = 60 + rnd() * (GROUND - 120 - GAP);
-    const bottomType = ['fir', 'fir', 'mountain', 'umbrella'][Math.floor(rnd() * 4)];
+    const bottomType = rnd() < 0.6 ? 'pine' : 'mountain';
     const top = obsImg('icicle', gapTop);
     const botH = GROUND - (gapTop + GAP);
     if (pair) {
@@ -271,7 +270,7 @@
   // Simple hitboxes: rectangles inset from each obstacle drawing
   function hitRect(o) {
     const top = o.type === 'icicle';
-    const inset = o.type === 'mountain' ? 34 : o.type === 'umbrella' ? 6 : 22;
+    const inset = o.type === 'mountain' ? 34 : 6;
     const x0 = o.x + inset, x1 = o.x + o.w - inset;
     return top ? [x0, 0, x1, o.h - 14] : [x0, GROUND - o.h + 14, x1, GROUND];
   }
