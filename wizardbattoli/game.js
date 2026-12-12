@@ -72,7 +72,7 @@
   function fighter(look, x, facing, isHero) {
     return { look, x, y: 0, vy: 0, facing, hp: 100, act: null, actT: 0, walkT: 0, moving: 0, landT: 9,
       turnT: 9, turnFlipped: true, hurtT: 9, blindT: 0, zapT: 9, duck: false, duckT: 0, ko: false, won: false, done: {},
-      lumiCd: 0, castN: 0, queued: null, inDir: 0, inDuck: false, hero: isHero };
+      lumiCd: 0, castN: 0, offT: 9, queued: null, inDir: 0, inDuck: false, hero: isHero };
   }
   function newDuel() {
     const L = G.level;
@@ -91,6 +91,10 @@
   function turn(f) { if (f.turnT >= TURN_TIME && !f.ko && !f.won) { f.turnT = 0; f.turnFlipped = false; } }
   function cast(f, k) {
     if (k === 'lumi' && f.lumiCd > 0) return false;
+    if (live(f) && sustaining(f)) {
+      if (k === 'fulminatrix') return chargeBolt(f);
+      if (k === 'vortex') { poofVortex(ownVortex(f)); f.act = null; } // the old one goes away, a new one starts
+    }
     if (!canAct(f)) { if (f.hero && live(f)) f.queued = { k, t: BUFFER }; return false; }
     f.act = k; f.actT = 0; f.done = {}; f.castN++; f.queued = null;
     if (k === 'lumi') f.lumiCd = LUMI_CD;
@@ -138,7 +142,7 @@
 
   function update(f, dt) {
     const o = other(f);
-    f.turnT += dt; f.hurtT += dt; f.landT += dt; f.zapT += dt;
+    f.turnT += dt; f.hurtT += dt; f.landT += dt; f.zapT += dt; f.offT += dt;
     if (f.duckT > 0) f.duckT -= dt;
     if (f.lumiCd > 0) f.lumiCd = Math.max(0, f.lumiCd - dt);
     f.duck = f.y === 0 && live(f) && f.blindT <= 0 && f.zapT > 0.5 && (f.hero ? f.inDuck : f.duckT > 0);
@@ -164,16 +168,8 @@
       const low = f.duck, headY = FY + f.y - 154;
       if (k === 'fulminatrix' && t > SP.fulminatrix.castAt && !f.done.bolt) {
         f.done.bolt = true;
-        const tw = ownVortex(f);
-        if (tw && (tw.x - f.x) * f.facing > 0 && (!tg || Math.abs(tw.x - f.x) < Math.abs(tg.x - f.x) + 30)) {
-          // my own Vortex is in the way: the bolt strikes it and charges it (+2 damage for 0.5 s)
-          D.fx.push({ kind: 'bolt', owner: f, t: 0, len: 0.6, vortex: tw, hit: true, dir: f.facing, endX: tw.x, y: tw.foot - tw.h * 0.55 });
-          tw.charged = CHARGE_TIME;
-          sfx('zap'); sfx('zap', { pitch: 1.6, volume: 0.6 });
-        } else {
-          D.fx.push({ kind: 'bolt', owner: f, t: 0, len: 0.6, y: low ? FY - 40 : headY, dir: f.facing, endX: null });
-          sfx('zap');
-        }
+        D.fx.push({ kind: 'bolt', owner: f, t: 0, len: 0.6, y: low ? FY - 40 : headY, dir: f.facing, endX: null });
+        sfx('zap');
       }
       if (k === 'vortex' && t > SP.vortex.castAt && !f.done.tw) {
         f.done.tw = true;
@@ -201,6 +197,16 @@
     e.gone = true;
     D.fx.push({ kind: 'poof', x: e.x, y: e.foot - e.h * 0.5, r: e.h * 0.6, t: 0 });
     sfx('poof');
+  }
+  // Fulminatrix while holding a Vortex: a bolt leaps at once from the other hand into the Vortex and charges it
+  // (+2 damage for 0.5 s).  Once per Vortex, so it can't be kept charged all the way.
+  function chargeBolt(f) {
+    const tw = ownVortex(f);
+    if (!tw || tw.chargeUsed) return false;
+    tw.chargeUsed = true; tw.charged = CHARGE_TIME; f.offT = 0;
+    D.fx.push({ kind: 'bolt', owner: f, offhand: true, vortex: tw, hit: true, t: 0, len: 0.5, dir: f.facing, endX: tw.x, y: tw.foot - tw.h * 0.55 });
+    sfx('zap'); sfx('zap', { pitch: 1.6, volume: 0.6 });
+    return true;
   }
   // the wizard keeps the wand pointed at his Vortex while it flies (unless busy with something else)
   function sustaining(f) {
@@ -317,7 +323,7 @@
     const mine = ownVortex(f);
     if (mine && !mine.comboTried) {
       const gap = (h.x - mine.x) * mine.dir;
-      if (gap > 60 && gap < 210) {
+      if (gap > 40 && gap < 180) {
         mine.comboTried = true;
         if (Math.random() < c.combo && canAct(f) && target(f)) { f.duckT = 0; cast(f, 'fulminatrix'); }
       }
@@ -394,6 +400,10 @@
     if (sus) { // wand held out towards the Vortex, wobbling a little with the effort
       const arms = f.duck ? duckWith(P.cast) : P.cast;
       ARM_KEYS.forEach((k) => { p[k] = arms[k] || 0; });
+      if (f.offT < 0.5) { // the other hand shoots the lightning
+        const lean = f.duck ? P.duck.torso - (P.cast.torso || 0) : 0;
+        p.bShoulder = P.cast.fShoulder - 6 - lean; p.bElbow = 4; p.bHand = 1;
+      }
       if (!still) { p.fShoulder += Math.sin(now * 13) * 3; p.wand = (p.wand || 0) + Math.sin(now * 17) * 4; }
     }
     p.y = (p.y || 0) + f.y;
@@ -733,7 +743,7 @@
     D.fx.forEach((e) => {
       const f = e.owner, pose = f === H ? po : pf;
       if (e.kind === 'bolt') {
-        const tip = A.skeleton(f.look, pose, opts(f)).wandTip;
+        const sk = A.skeleton(f.look, pose, opts(f)), tip = e.offhand ? sk.bFist : sk.wandTip;
         const endY = e.vortex ? e.vortex.foot - e.vortex.h * 0.55 : e.y;
         out.push(...SPL.lightning(tip, [e.endX != null ? e.endX : f.x + e.dir * 1400, endY], Math.floor(now * 16), now));
       } else if (e.kind === 'tornado') {

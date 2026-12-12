@@ -23,9 +23,11 @@ win / lose / trophy / reset / pause flows; simulated duels at every level; no er
 - **Vortex rules (2026-12-12):** while his Vortex flies, the caster keeps his wand held out to it (a wavy stream of wind
   joins them) until it hits, is stopped or vanishes at the arena wall. One Vortex each: casting a new one makes the
   old one **poof**. A Vortex that runs into **Defendo** poofs (the defender still takes 20%). Two Vortexes that meet at
-  the same height both poof (a floating one passes over a rolling one). **Fulminatrix + own Vortex**: if your Vortex
-  is in front of you and nearer than the enemy, the bolt strikes it instead and **charges** it (yellow crackles) for
-  0.5 s: a charged hit does 8 + 2 = 10. The CPU tries this combo from level 3 on.
+  the same height both poof (a floating one passes over a rolling one). While holding a Vortex: **S again** = the old one
+  poofs at once and a new one starts; **A** = a Fulminatrix leaps **at once from the other hand** into the Vortex and
+  **charges** it (yellow crackles) for 0.5 s: a charged hit does 8 + 2 = 10. Once per Vortex (a second A while holding
+  the same Vortex does nothing), so it can't stay charged all the way. A when not holding a Vortex = normal Fulminatrix.
+  The CPU tries this combo from level 3 on.
 - Electrified hair: the spikes are drawn instead of the hair cap (`frizzCap` in `assets.js`), so no old hair outline shows.
 - **Lumi has an 8 s cooldown** (shown as a dark sweep on its button), otherwise a wizard could keep the other blind forever.
 - **A blocked Lumi doesn't blind** (Defendo stops the light; 20% of the damage still goes through, as for all spells).
