@@ -6,7 +6,8 @@
  * in world coordinates, so the game paints them with WizAssets.drawToCanvas and the review page with toSvg.
  * Every effect takes a time/phase argument so it can animate.
  *
- *   SPELLS                       data for the 4 spells (name, damage, colours, key)
+ *   SPELLS                       data for the 4 spells (name, damage, colours, key; castAt = seconds from the key press
+ *                                to the spell leaving the wand; Vortex speed in scene px/s, 30% slower than the first draft)
  *   lightning(a, b, seed, t)     Fulminatrix bolt from point a to point b: dark blue + bright yellow, forks
  *   tornado(x, floorY, h, t)     Vortex: grey + white funnel standing on the floor at x, h tall; t spins it
  *   shield(x, y, r, t)           Defendo: light blue bubble wall centred at (x, y), r = half height; t shimmers
@@ -21,8 +22,8 @@
   const A = window.WizAssets;
 
   const SPELLS = [
-    { key: 'fulminatrix', name: 'Fulminatrix', what: 'Lightning', damage: 8, color: '#2341B8', glow: '#FFE53B' },
-    { key: 'vortex', name: 'Vortex', what: 'Tornado', damage: 6, color: '#8E95A3', glow: '#FFFFFF' },
+    { key: 'fulminatrix', name: 'Fulminatrix', what: 'Lightning', damage: 6, castAt: 0.28, color: '#2341B8', glow: '#FFE53B' },
+    { key: 'vortex', name: 'Vortex', what: 'Tornado', damage: 8, castAt: 0.42, speed: 392, color: '#8E95A3', glow: '#FFFFFF' },
     { key: 'defendo', name: 'Defendo', what: 'Shield', damage: 0, takes: 0.2, color: '#5EC4F5', glow: '#CFF0FF' },
     { key: 'lumi', name: 'Lumi', what: 'Light', damage: 4, blind: 5, color: '#FFE9A8', glow: '#FFFFFF' },
   ];

@@ -11,8 +11,9 @@ so `build.sh` doesn't publish it). Checked in headless Chromium (review page, du
 - Oli: black and blue robe, black shirt and trousers. Enemies are dressed the same, robe colour by level:
   1 red, 2 green, 3 blue, 4 black, 5 orange, 6 brown, final golden.
 - Spells (cast with the wand):
-  - **Fulminatrix**: lightning, dark blue + bright yellow, 8 damage.
-  - **Vortex**: tornado, grey + white, 6 damage.
+  - **Fulminatrix**: lightning, dark blue + bright yellow, **6 damage**, strikes fast (quick wind-up, instant bolt).
+  - **Vortex**: tornado, grey + white, **8 damage**, slow: travels across the floor 30% slower than the first draft (392 px/s in the 1200-wide scene).
+  - (Damages swapped and speeds set by family rule, 2026-12-12.)
   - **Defendo**: light blue shield when the enemy attacks: you only take 20% of the damage.
   - **Lumi**: dash of white light, 4 damage, enemy blind for 5 seconds.
 - Arena: indoors, round; grey floor, short wall red / yellow / blue, spectators in green robes behind.

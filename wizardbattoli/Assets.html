@@ -191,6 +191,8 @@
   const SPEED = 260, JUMP_V = -860, GRAV = 2500, TURN_TIME = 0.34;
   const ease = (t) => t * t * (3 - 2 * t);
   const P = A.poses;
+  const SP = {};
+  S.SPELLS.forEach((sp) => { SP[sp.key] = sp; });
   // timeline: [[time, pose], ...] -> pose at time t
   function track(keys, t) {
     if (t <= keys[0][0]) return keys[0][1];
@@ -204,7 +206,7 @@
   }
   // what each action looks like and how long it lasts
   const ACTIONS = {
-    fulminatrix: { len: 1.4, keys: [[0, P.stance], [0.3, P.windup], [0.42, P.cast], [1.05, P.cast], [1.4, P.stance]] },
+    fulminatrix: { len: 1.2, keys: [[0, P.stance], [0.18, P.windup], [0.28, P.cast], [0.9, P.cast], [1.2, P.stance]] },
     vortex: { len: 1.2, keys: [[0, P.stance], [0.3, P.windup], [0.42, P.cast], [0.85, P.cast], [1.2, P.stance]] },
     defendo: { len: 0.8, keys: [[0, P.stance], [0.1, P.shield], [0.65, P.shield], [0.8, P.stance]] },
     lumi: { len: 1.2, keys: [[0, P.stance], [0.25, P.lumi], [0.85, P.lumi], [1.2, P.stance]] },
@@ -278,19 +280,19 @@
     if (f.act) {
       f.actT += dt;
       const t = f.actT, k = f.act, tg = target(f);
-      if (k === 'fulminatrix' && t > 0.42 && !f.done.bolt) {
+      if (k === 'fulminatrix' && t > SP.fulminatrix.castAt && !f.done.bolt) {
         f.done.bolt = true;
         fx.push({ kind: 'bolt', owner: f, t: 0, len: 0.6, to: tg ? null : [f.x + f.facing * 1400, FY + f.y - 140] });
-        if (tg) setTimeout(() => hit(tg, 8, '#FFE53B', f), 60);
+        if (tg) setTimeout(() => hit(tg, SP.fulminatrix.damage, '#FFE53B', f), 60);
       }
-      if (k === 'vortex' && t > 0.42 && !f.done.tw) {
+      if (k === 'vortex' && t > SP.vortex.castAt && !f.done.tw) {
         f.done.tw = true;
         fx.push({ kind: 'tornado', owner: f, x: f.x + f.facing * 90, dir: f.facing, t: 0 });
       }
       if (k === 'lumi' && t > 0.3 && !f.done.flash) {
         f.done.flash = true;
         fx.push({ kind: 'flash', owner: f, t: 0 });
-        if (tg && Math.abs(tg.x - f.x) < 800) setTimeout(() => { if (!tg.ko) { hit(tg, 4, '#FFFFFF', f); tg.blindT = 5; } }, 150);
+        if (tg && Math.abs(tg.x - f.x) < 800) setTimeout(() => { if (!tg.ko) { hit(tg, SP.lumi.damage, '#FFFFFF', f); tg.blindT = SP.lumi.blind; } }, 150);
       }
       if (t >= ACTIONS[k].len) f.act = null;
     }
@@ -331,7 +333,7 @@
   const buttons = $('spellButtons');
   buttons.innerHTML = S.SPELLS.map((sp, i) => `<button class="spell-btn" data-k="${sp.key}">${S.icon(sp.key)}<b>${sp.name}</b><small>${['A', 'S', 'Z', 'X'][i]} · ${sp.key === 'defendo' ? 'block' : sp.damage + ' damage'}</small></button>`).join('');
   buttons.onclick = (e) => { const b = e.target.closest('.spell-btn'); if (b) { cast(hero, b.dataset.k); b.blur(); } };
-  $('winBtn').onclick = (e) => { foe.hp = 1; hit(foe, 8, '#FFE53B', hero); e.target.blur(); };
+  $('winBtn').onclick = (e) => { foe.hp = 1; hit(foe, SP.fulminatrix.damage, '#FFE53B', hero); e.target.blur(); };
   $('attackBtn').onchange = (e) => { enemyAttacks = e.target.checked; foeTimer = 1; e.target.blur(); };
 
   function text(str, x, y, color, size) {
@@ -382,9 +384,9 @@
         return true;
       }
       if (e.kind === 'tornado') {
-        e.x += e.dir * 560 * dt;
+        e.x += e.dir * SP.vortex.speed * dt;
         const tg = f === hero ? foe : hero;
-        if (!e.hit && Math.abs(e.x - tg.x) < 50 && tg.y > -110) { e.hit = true; hit(tg, 6, '#FFFFFF', f); e.t = Math.max(e.t, 5); }
+        if (!e.hit && Math.abs(e.x - tg.x) < 50 && tg.y > -110) { e.hit = true; hit(tg, SP.vortex.damage, '#FFFFFF', f); e.t = Math.max(e.t, 5); }
         if (e.x < -120 || e.x > 1320 || e.t > 5.4) return false;
         out.push(...S.tornado(e.x, FY + 4, 150, now));
         return true;
