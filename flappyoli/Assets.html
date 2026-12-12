@@ -211,6 +211,9 @@
   const img = {};
   function load(key, svg) {
     if (img[key]) return img[key];
+    // Give the SVG a real size: some browsers (Firefox) refuse to draw a viewBox-only SVG on a canvas.
+    const m = /viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)"/.exec(svg);
+    if (m && !/^<svg[^>]*\swidth=/.test(svg)) svg = svg.replace('<svg ', `<svg width="${Math.round(m[1] * 2)}" height="${Math.round(m[2] * 2)}" `);
     const i = new Image();
     i.src = A.toDataUrl(svg);
     return (img[key] = i);
@@ -346,7 +349,10 @@
     st.pops = st.pops.filter((p) => p.t < 1.2);
   }
 
-  function draw(i, x, y, w, h) { if (i.complete && i.naturalWidth) ctx.drawImage(i, x, y, w, h); }
+  function draw(i, x, y, w, h) {
+    if (!i || !i.complete || !i.naturalWidth) return;
+    try { ctx.drawImage(i, x, y, w, h); } catch (e) { /* skip a sprite the browser can't draw, keep the game running */ }
+  }
   function tiles(i, y, h, tileW, speed) {
     const off = -((st.x * speed) % tileW);
     for (let x = off; x < W; x += tileW) draw(i, x, y, tileW + 0.5, h);
@@ -436,8 +442,8 @@
   let last = performance.now();
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    requestAnimationFrame(loop); // schedule first, so one error can never freeze the preview
     update(dt); render();
-    requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
 
