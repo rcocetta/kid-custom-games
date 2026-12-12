@@ -975,7 +975,7 @@
     cast: S({ torso: 12, head: -4, fShoulder: 92, fElbow: 2, wand: -2, bShoulder: -34, bElbow: 24, bHand: 1, open: 0.15,
       fHip: 34, fKnee: 30, fAnkle: 4, bHip: -22, bKnee: 4, bAnkle: -26 }),
     // Defendo: wand held upright in front of the face, back hand pushing forward
-    shield: S({ torso: -4, head: 2, fShoulder: 74, fElbow: 96, wand: -8, bShoulder: 64, bElbow: 40, bHand: 1, open: 0.4,
+    shield: S({ torso: -6, head: -10, fShoulder: 150, fElbow: 28, wand: -8, bShoulder: 120, bElbow: 34, bHand: 1, open: 0.6,
       fHip: 24, fKnee: 26, fAnkle: 2, bHip: -14, bKnee: 22, bAnkle: -36 }),
     // Lumi: wand straight up over the head, the light bursts from the tip
     lumi: S({ torso: -6, head: -14, fShoulder: 172, fElbow: 4, wand: 0, bShoulder: 120, bElbow: 30, bHand: 1, open: 0.6,

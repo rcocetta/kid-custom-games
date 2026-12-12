@@ -246,7 +246,7 @@
   function canAct(f) { return !f.ko && !f.won && !f.act && f.hurtT > 0.35 && f.blindT <= 0; }
   function jump(f) { if (f.y === 0 && !f.ko && !f.won && f.blindT <= 0 && !f.duck) { f.vy = JUMP_V; f.landT = 9; } }
   function turn(f) { if (f.turnT >= TURN_TIME && !f.ko && !f.won) { f.turnT = 0; f.turnFlipped = false; } }
-  function cast(f, k) { if (canAct(f)) { f.act = k; f.actT = 0; f.done = {}; } }
+  function cast(f, k) { if (canAct(f)) { f.act = k; f.actT = 0; f.done = {}; labels.push({ text: SP[k].name, x: f.x, y: FY + f.y - 270, color: SP[k].color, t: 0, bubble: true }); } }
 
   // the other fighter, if it's in front of f (where the wand points)
   const target = (f) => { const o = f === hero ? foe : hero; return (o.x - f.x) * f.facing > 0 ? o : null; };
@@ -261,9 +261,9 @@
   function hit(f, dmg, color, from, zap) {
     if (f.ko) return;
     const blocking = f.act === 'defendo' && f.actT < ACTIONS.defendo.len - 0.1 && (from.x - f.x) * f.facing > 0;
-    const d = blocking ? dmg * 0.2 : dmg;
+    const d = Math.round(blocking ? dmg * 0.2 : dmg);
     f.hp = Math.max(0, f.hp - d);
-    labels.push({ text: blocking ? `BLOCKED! -${+d.toFixed(1)}` : `-${d}`, x: f.x, y: FY + f.y - 240, color: blocking ? '#8FD8FF' : color, t: 0 });
+    labels.push({ text: blocking ? `BLOCKED! -${d}` : `-${d}`, x: f.x, y: FY + f.y - 240, color: blocking ? '#8FD8FF' : color, t: 0 });
     if (!blocking) {
       f.hurtT = zap ? 9 : 0; f.act = null;
       if (zap) f.zapT = 0;
@@ -463,7 +463,17 @@
       return false;
     });
     A.drawToCanvas(ctx, out);
-    labels = labels.filter((l) => { l.t += dt; text(l.text, Math.max(170, Math.min(1030, l.x)), l.y - l.t * 50, l.color); return l.t < 1.1; });
+    labels = labels.filter((l) => {
+      l.t += dt; const x = Math.max(170, Math.min(1030, l.x)), y = l.y - l.t * 50;
+      if (l.bubble) {
+        ctx.save(); ctx.translate(x, y - 10); ctx.rotate(-0.09); ctx.font = '700 31px Fredoka, system-ui, sans-serif';
+        const w = ctx.measureText(l.text).width + 34, h = 48, left = -w / 2, right = w / 2, top = -h / 2, bottom = h / 2;
+        ctx.beginPath(); [[left,top],[left+w*.22,top-5],[left+w*.42,top],[left+w*.64,top-4],[right,top],[right-3,top+14],[right+5,top+25],[right-3,top+31],[right,bottom],[left+w*.62,bottom+4],[left+w*.38,bottom],[left,bottom],[left+3,top+25]].forEach((p,i)=> i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1]));
+        ctx.closePath(); ctx.fillStyle = '#FFFDF5'; ctx.strokeStyle = '#2E2A36'; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.fill(); ctx.stroke();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = l.color; ctx.fillText(l.text, 0, 0); ctx.restore();
+      } else text(l.text, x, y, l.color);
+      return l.t < 1.1;
+    });
     bar(30, hero, 'Oli', '#4FA0FF');
     bar(810, foe, foe.look.name, A.robes[foe.look.robe].main);
     if (hero.won) text('Oli wins!', 600, 120, '#FFD34E', 72);

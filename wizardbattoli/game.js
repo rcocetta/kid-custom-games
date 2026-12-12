@@ -92,11 +92,16 @@
   function cast(f, k) {
     if (k === 'lumi' && f.lumiCd > 0) return false;
     if (live(f) && sustaining(f)) {
-      if (k === 'fulminatrix') return chargeBolt(f);
+      if (k === 'fulminatrix') {
+        const charged = chargeBolt(f);
+        if (charged) addLabel('Tempesto', f.x, FY + f.y - 290, '#FFE53B', true);
+        return charged;
+      }
       if (k === 'vortex') { poofVortex(ownVortex(f)); f.act = null; } // the old one goes away, a new one starts
     }
     if (!canAct(f)) { if (f.hero && live(f)) f.queued = { k, t: BUFFER }; return false; }
     f.act = k; f.actT = 0; f.done = {}; f.castN++; f.queued = null;
+    addLabel(SP[k].name, f.x, FY + f.y - 270, SP[k].color, true);
     if (k === 'lumi') f.lumiCd = LUMI_CD;
     if (k === 'defendo') sfx('shield', { volume: 0.8 });
     return true;
@@ -109,13 +114,13 @@
   }
   const overlaps = (f, y0, y1) => { const [t, b] = span(f); return y1 > t && y0 < b; };
 
-  function addLabel(text, x, y, color) { D.labels.push({ text, x, y, color, t: 0 }); }
+  function addLabel(text, x, y, color, bubble) { D.labels.push({ text, x, y, color, t: 0, bubble: !!bubble }); }
   function hit(f, dmg, color, from, kind) {
     if (f.ko || D.state !== 'fight') return;
     const blocking = f.act === 'defendo' && f.actT < ACTIONS.defendo.len - 0.1 && (from.x - f.x) * f.facing > 0;
-    const d = blocking ? dmg * SP.defendo.takes : dmg;
+    const d = Math.round(blocking ? dmg * SP.defendo.takes : dmg);
     f.hp = Math.max(0, f.hp - d);
-    addLabel(blocking ? 'BLOCKED! -' + (+d.toFixed(1)) : '-' + d, f.x, FY + f.y - 250, blocking ? '#8FD8FF' : color);
+    addLabel(blocking ? 'BLOCKED! -' + d : '-' + d, f.x, FY + f.y - 250, blocking ? '#8FD8FF' : color);
     if (blocking) {
       sfx('block');
       D.fx.push({ kind: 'sparks', x: f.x + f.facing * 110, y: FY + f.y - 130, color: '#8FD8FF', t: 0 });
@@ -398,7 +403,7 @@
     }
     p = Object.assign({}, p);
     if (sus) { // wand held out towards the Vortex, wobbling a little with the effort
-      const arms = f.duck ? duckWith(P.cast) : P.cast;
+      const arms = f.duck ? duckWith(P.lumi) : P.lumi;
       ARM_KEYS.forEach((k) => { p[k] = arms[k] || 0; });
       if (f.offT < 0.5) { // the other hand shoots the lightning
         const lean = f.duck ? P.duck.torso - (P.cast.torso || 0) : 0;
@@ -758,7 +763,19 @@
       } else if (e.kind === 'sparks') out.push(...SPL.sparks(e.x, e.y, e.color, e.t / 0.35));
     });
     A.drawToCanvas(ctx, out);
-    D.labels.forEach((l) => text(l.text, Math.max(170, Math.min(WORLD_W - 170, l.x)), l.y - l.t * 50, l.color, 40));
+    D.labels.forEach((l) => {
+      const x = Math.max(170, Math.min(WORLD_W - 170, l.x)), y = l.y - l.t * 50;
+      if (!l.bubble) { text(l.text, x, y, l.color, 40); return; }
+      ctx.save(); ctx.translate(x, y - 10); ctx.rotate(-0.09);
+      ctx.font = '700 31px Fredoka, system-ui, sans-serif';
+      const w = ctx.measureText(l.text).width + 34, h = 48, left = -w / 2, right = w / 2, top = -h / 2, bottom = h / 2;
+      ctx.beginPath();
+      const pts = [[left,top],[left+w*.22,top-5],[left+w*.42,top],[left+w*.64,top-4],[right,top],[right-3,top+14],[right+5,top+25],[right-3,top+31],[right,bottom],[left+w*.62,bottom+4],[left+w*.38,bottom],[left,bottom],[left+3,top+25]];
+      pts.forEach((p,i)=> i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.closePath();
+      ctx.fillStyle = '#FFFDF5'; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.fill(); ctx.stroke();
+      ctx.font = '700 31px Fredoka, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = l.color; ctx.fillText(l.text, 0, 0); ctx.restore();
+    });
   }
 
   let last = 0;
