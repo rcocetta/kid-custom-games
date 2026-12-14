@@ -450,7 +450,7 @@ The owner agreed to a small refactor so the duel rules load in Node.
 
 ### Phase 6: make it a ground rule, then hand over
 
-- [ ] **6.1** Add a short section `## 5. Testing` to `CLAUDE.md`: run
+- [x] **6.1** Add a short section `## 5. Testing` to `CLAUDE.md`: run
   `./test.sh` before every commit (the hook does it); run `./test.sh --browser`
   before a PR that changes a game's screens, and play it on a phone-sized screen
   when controls, sound or layout change; a game-logic bug fix comes with a test
@@ -487,8 +487,8 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Last done: 5.3 (Phase 5 done)
-Next task: 6.1
+Last done: 6.1
+Next task: 6.2
 
 ## 5. Questions for the owner
 
@@ -536,3 +536,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · 5.1 · wizardbattoli/game.js: the duel engine block is now createDuel(cfg) (re-indented, so review with `git diff -w`: +79/-41); numeric tuning moved to the top so Node can export before the browser-only code; page effects via cfg.on (sfx, avatar, card, shake, ended, later), Math.random -> cfg.rand (18 places; the shell passes nothing, so it is still Math.random); new tick(dt, input) holds the per-frame rule steps that were in step(); heroInput() now returns { dir, duck, jump } and tick applies it in the same order; the shell keeps thin cast/jump/turn/live/poseOf/opts/sustaining wrappers; WizGame also exposes createDuel. STATE.md updated · check: ./test.sh --browser identical to the 5.0 baseline; plus a scratch Chromium run of a full level-7 duel through WizGame.step (all five effect kinds, KO, over card, no errors)
 2026-12-14 · 5.2 · wizardbattoli/test/duel.test.js, 9 tests: two regression tests for f0e5caf (blocked bolt ends on the shield front; up close it still ends >= 70 px in front of the caster), each shown to fail when its line of the fix is removed (scratch copy); Fulminatrix 6, Vortex 8 / 2 through Defendo and vanishes, charged Vortex +2, Lumi 4 + 5 s blind + 8 s cooldown, KO ends the duel once, CPU harder per level (gap 3.6 -> 1.3 s, no Lumi at level 1, no combo before level 3), seeded CPU duel deterministic. tests/helpers.js loadBrowserGlobal takes an optional shared window · adapted: "trophy count" is not tested, the level/trophy bookkeeping (G.level++, G.trophies++ with storage) stays in the shell's showOver/goTrophy screen flow, not in createDuel
 2026-12-14 · 5.3 · ./test.sh: 53 pass, 2 skipped (slow CPU); ./test.sh --browser exit 0, same 21 lines as the 5.0 baseline (12 PASS game rows + home, 9 KNOWN over-home)
+2026-12-14 · 6.1 · CLAUDE.md: new "## 5. Testing" section appended; sections 1-4 unchanged
