@@ -43,7 +43,13 @@ New games must ship these from the start (all three existing games do; copy from
     SVG, `href="../index.html"`, `aria-label="All games"`) copied from any existing game,
     placed inside the splash element so it only shows on the splash, never during play. If
     the splash starts the game on "tap anywhere", that handler must ignore `.home-btn`.
-- Check the splash in phone landscape (844×390 and 667×320) and on desktop: the title, the
+- **A way home when the game ends**: the game-over / match-over card shows the same round
+  `.home-btn` house link (`href="../index.html"`, `aria-label="All games"`) next to its
+  "Play again" button. Add the `.home-btn.inline { position: static; flex: none; }` rule so it
+  sits in the card's button row instead of the top-left corner (see Flappy Oli's `.over-row`).
+  "Tap anywhere / any key to play again" handlers must ignore `.home-btn` there too. A kid
+  must never be stuck in a play → game over → play loop with no way back to the games list.
+- Check the splash and the game-over card in phone landscape (844×390 and 667×320) and on desktop: the title, the
   home button and the start button must all fit without overlapping.
 
 ## 4. Hosted on GitHub Pages

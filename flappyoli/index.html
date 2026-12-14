@@ -102,7 +102,7 @@
     font: inherit; font-size: clamp(11px, 3vh, 13px); background: rgba(255,255,255,.7); color: #5b5566; border: 2px solid var(--ink);
     border-radius: 999px; padding: 1px 10px; cursor: pointer;
   }
-  /* home button (splash only): back to the list of games */
+  /* home button (splash + game over): back to the list of games */
   .home-btn {
     position: absolute; top: calc(var(--safe-t, 0px) + 8px); left: calc(var(--safe-l, 0px) + 8px); z-index: 2;
     width: clamp(40px, 11vh, 54px); height: clamp(40px, 11vh, 54px); border-radius: 50%;
@@ -112,6 +112,8 @@
   .home-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(46,42,54,.3); }
   .home-btn:focus-visible { outline: 4px solid #2DC653; outline-offset: 2px; }
   .home-btn svg { width: 66%; height: 66%; display: block; }
+  /* same button, sitting in the game-over card next to its main button */
+  .home-btn.inline { position: static; flex: none; }
 
   /* ---------- Game over ---------- */
   #over {
@@ -126,10 +128,11 @@
   #overScore { font-size: clamp(28px, 11vh, 56px); font-weight: 700; line-height: 1; }
   .over-line { font-size: clamp(13px, 4vh, 20px); font-weight: 600; color: #5b5566; }
   #overNew { color: var(--accent-dark); font-weight: 700; }
+  .over-row { display: flex; align-items: center; gap: clamp(10px, 2.4vh, 18px); margin-top: 4px; }
   #againBtn {
     font: inherit; font-weight: 700; font-size: clamp(18px, 6vh, 26px); color: #fff; background: var(--accent);
     border: 4px solid var(--ink); border-radius: 999px; padding: clamp(3px, 1vh, 8px) clamp(24px, 5vh, 44px);
-    cursor: pointer; box-shadow: 0 5px 0 var(--accent-dark); margin-top: 4px;
+    cursor: pointer; box-shadow: 0 5px 0 var(--accent-dark);
   }
   #againBtn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--accent-dark); }
 
@@ -176,7 +179,10 @@
   <h2>Out of hearts!</h2>
   <div id="overScore">0</div>
   <div class="over-line"><span id="overBest">Best 0</span> <span id="overNew" hidden>&mdash; New best!</span></div>
-  <button id="againBtn" type="button">Play again</button>
+  <div class="over-row">
+    <a class="home-btn inline" href="../index.html" aria-label="All games"><svg viewBox="1.5 2 21 19.5" aria-hidden="true"><path d="M5.5 10.5V20h13v-9.5" fill="#FFD34E" stroke="#2E2A36" stroke-width="2" stroke-linejoin="round"/><path d="M10 20v-5.5h4V20" fill="#4A9BE8" stroke="#2E2A36" stroke-width="2" stroke-linejoin="round"/><path d="M2.5 12 12 3.5l9.5 8.5" fill="none" stroke="#FF5C5C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <button id="againBtn" type="button">Play again</button>
+  </div>
 </div>
 
 <div id="rotate"><div class="phone"></div><div>Turn your phone sideways to play</div></div>
