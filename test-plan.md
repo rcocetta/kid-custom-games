@@ -370,7 +370,7 @@ shared runner, `tests/browser/smoke.mjs`, loads those scripts.
   Taekwondo and Wizard Batt-Oli start through more screens (title, character
   pick/ladder); put those steps in a `begin: async (page) => {…}` function that
   the runner uses instead of clicking `start`.
-- [ ] **3.3 `tests/browser/package.json`** with `"private": true`,
+- [x] **3.3 `tests/browser/package.json`** with `"private": true`,
   `"type": "module"` and a pinned `playwright-core` devDependency (exact
   version, no `^`), plus `package-lock.json` from `npm install`. Only
   `playwright-core`: it does not download browsers.
@@ -487,8 +487,8 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Last done: 3.2
-Next task: 3.3
+Last done: 3.3
+Next task: 3.4
 
 ## 5. Questions for the owner
 
@@ -518,3 +518,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · 2.5 · ./test.sh passes: 44 pass, 2 skipped (slow CPU), whole run 0.8 s including lint and build
 2026-12-14 · 3.1 · test hooks: FlappyOli.shell + gameOver(); new JumpNDuck.shell and WhackAMOli.shell ({ game, phase, gameOver }); TKD.shell + phase/gameOver (CPU wins: fight.winner=1, matchOver, showOver); WizGame + phase/gameOver (foe KOs Oli via the real hit(); card follows END_WAIT 2.6 s later) · Flappy/JnD/Whack call the shell's own end function (onOver/onCrash/showOver); their core keeps simulating behind the card, harmless for tests. whackamoli's old window.__wam kept as is. Checked all five in Chromium (scratch script): phase splash/title -> playing/fight -> over, over card visible, no page errors. playwright-core 1.65.2 matches the installed chromium_headless_shell-1255
 2026-12-14 · 3.2 · test/smoke.cjs for all five games · whackamoli starts on Enter (it checks e.key); taekwondo begin = Tournament -> Oli -> Fight, wizardbattoli begin = Play -> Duel; their splash is #title and "play again" is #overMain
+2026-12-14 · 3.3 · tests/browser/package.json (private, module) + lock, devDependency playwright-core 1.65.2 exactly: its browsers.json lists chromium-headless-shell revision 1255, the one already installed (1.66.0 wants 1259)
