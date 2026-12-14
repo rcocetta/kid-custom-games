@@ -26,8 +26,8 @@ function run(game, seconds, inputFn = () => ({}), dt = 1 / 60, until = null) {
 }
 
 // Load a browser-only script (an assets.js that sets window.<name>) and return that global.
-function loadBrowserGlobal(file, name) {
-  const window = {};
+// Pass the same `window` object to load several scripts that see each other.
+function loadBrowserGlobal(file, name, window = {}) {
   vm.runInNewContext(fs.readFileSync(path.resolve(file), 'utf8'), { window, encodeURIComponent }, { filename: file });
   return window[name];
 }
