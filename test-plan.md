@@ -1,9 +1,31 @@
 # Automated testing: execution plan
 
-This file is a work order for a coding agent (ChatGPT / Codex or similar). It is
-self-contained: everything needed is here or in the repository. Work through it
-**top to bottom**, one task at a time, and keep the **Progress** section at the
-bottom up to date. That section is your memory between sessions.
+This file is a work order for a coding agent. It was started by ChatGPT (tasks
+1.0–1.5) and is now carried on by **Claude Code**. It is self-contained:
+everything needed is here or in the repository. Work through it **top to
+bottom**, one task at a time, and keep the **Progress** section at the bottom up
+to date. That section is your memory between sessions.
+
+### Notes for Claude Code
+
+- `CLAUDE.md` loads automatically and its rules apply; this file adds to them.
+  Your own memory notes for this repo apply too (never merge, Chromium only,
+  no personal details in commits).
+- If your context gets summarized mid-session, trust this file and `git log`
+  over the summary: re-read **Current position** and the **Progress log**.
+- If the owner is present in the session, ask them directly instead of only
+  writing under **Questions for the owner**, then record the answer there.
+- Do the work yourself, inline. Do not spawn subagents for these tasks.
+- Commit message attribution: follow your harness's instructions as usual.
+- Local browser for Phase 3: Playwright's Chromium is already installed in the
+  playwright cache folder of the owner's home directory, as
+  `chromium_headless_shell-<rev>/chrome-headless-shell-linux64/chrome-headless-shell`.
+  Pass it via `executablePath` (the runner's lookup in 3.4 finds it). Never
+  run `npx playwright install`. If launching fails with a protocol/version
+  error, pin the `playwright-core` version whose `browsers.json` lists that
+  same `chromium-headless-shell` revision, instead of downloading a browser.
+- Look at screenshots yourself (read the PNGs) when checking layout in Phase 3,
+  and show a few to the owner, but never commit them.
 
 ---
 
@@ -43,6 +65,25 @@ you stopped.
 the question under **Questions for the owner**, commit, push, and stop. On the
 next session, if the question has no answer written under it, stop again
 without doing anything else.
+
+---
+
+## 0b. Handover review (2026-12-14, before Claude took over)
+
+The ChatGPT work was checked before handover:
+
+- ChatGPT's commits on `automated-tests` (pushed): `a7ad75b` plan, `d7b5316`
+  lint L1–L5/L12, `b052286` L6–L11/L13, `5df5441` `tests/lint-known.json`,
+  `238dd91` slow Taekwondo tests opt-in. They match tasks 1.0–1.4.
+- Task 1.5 (`test.sh`) was left staged by ChatGPT; it was checked and committed
+  as `1c1a9fb`, together with this handover commit. **These two commits are
+  local only, not pushed** (the owner asked for that). Push them with your
+  first push (`git push`); nothing else is needed.
+- `./test.sh` passes in ~0.7 s: lint exits 0 with the three expected KNOWN L9
+  entries; 25 tests pass, the 2 slow ones are skipped.
+- The lint was checked against a throwaway copy with planted violations:
+  L1, L3, L4, L5, L8, L9, L11 and L12 were all caught. Good.
+- Two small lint flaws, fixed in the new task **1.5b**.
 
 ---
 
@@ -227,6 +268,18 @@ and from the owner.
   The quoted glob matters: it keeps `node --test` from picking up non-test
   files in `test/` folders. (The `--browser` branch will fail until Phase 3;
   that is fine.) Check: `./test.sh` passes.
+
+- [ ] **1.5b Two lint fixes** (found in the handover review).
+  (a) L12 prints only the first line of `node --check`'s stderr, which is the
+  absolute file path, so the actual error is lost and a local path shows in CI
+  logs. Report the repo-relative path and the `SyntaxError: …` line instead.
+  (b) Inline `<script>` blocks are checked twice: `checkText(index, html, game)`
+  already scans the whole page, and the loop over `<script>` blocks after it
+  scans them again, so any inline violation is reported twice. Remove that
+  loop. Check: in a throwaway copy outside the repo (`git archive HEAD | tar -x -C <tmp>`),
+  plant a syntax error in a `.js` file and a `fetch(` in an inline script; each
+  is reported once, with a readable message. `./test.sh` passes on the real
+  repo.
 
 - [ ] **1.6 Pre-commit hook.** `.githooks/pre-commit` (executable, also via
   `git update-index --chmod=+x`) that runs `node tests/lint.mjs` and
@@ -434,7 +487,8 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Next task: 1.6
+Last done: 1.5 (committed locally, plus the handover commit; neither pushed yet)
+Next task: 1.5b
 
 ## 5. Questions for the owner
 
@@ -451,3 +505,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · 1.3 · added tests/lint-known.json for the three existing L9 game-over home-link gaps · lint exits 0 and prints all three as KNOWN
 2026-12-14 · 1.4 · made both Taekwondo balance simulations opt-in with SLOW · direct run reports 2 skipped; the requested glob command passes quickly but Node 22 summarizes each file as a suite; SLOW=1 starts the first balance test
 2026-12-14 · 1.5 · added executable root test.sh and verified ./test.sh · git add will record the mode change from chmod +x
+2026-12-14 · handover · ChatGPT stopped; work reviewed (see 0b); committed its staged 1.5 work as 1c1a9fb; added task 1.5b and Claude Code notes; not pushed, at the owner's request
