@@ -151,13 +151,30 @@ build.sh        copies games into docs/ and writes docs/index.html
 
 ### Tests
 
-The taekwondo game has a few Node tests (no dependencies, Node 18+):
+No dependencies, Node 22:
 
 ```bash
-node --test taekwondo/test/
+./test.sh                              # lint + logic tests, about a second (also run by the pre-commit hook and CI)
+git config core.hooksPath .githooks    # one-time: run ./test.sh's checks before every commit
+SLOW=1 ./test.sh                       # also the Taekwondo CPU balance simulations (minutes)
 ```
 
-Some of the computer-opponent tests take several minutes.
+`tests/lint.mjs` checks the repo rules (known gaps are listed in `tests/lint-known.json`;
+silence a false positive with a `lint-ok: Lxx <reason>` comment on that line):
+
+- L1 no network APIs (`fetch`, XHR, WebSocket, beacons) in game code
+- L2 no hotlinked assets or stylesheets
+- L3 relative paths only (no `/...`)
+- L4 referenced files exist, with exact case
+- L5 `localStorage` keys start with `<game>:`
+- L6 `localStorage` used inside a `try`
+- L7 a reset control when a game stores anything
+- L8 house button on the splash
+- L9 house button on the game-over card
+- L10 outlined splash title
+- L11 `cover.svg` present, with the artwork comment and a 400×260 viewBox
+- L12 every `.js` file parses
+- L13 `build.sh` output: one card per game, no `.md`/`test/`/dotfiles, service-worker files present
 
 ### Home-page app
 
