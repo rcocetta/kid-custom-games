@@ -71,11 +71,17 @@ New games must ship these from the start (all three existing games do; copy from
 
 ## 5. Testing
 
+How to run and write tests: [tests/README.md](tests/README.md).
+
 - Run `./test.sh` before every commit (lint + logic tests, about a second). The pre-commit hook does it once
   enabled with `git config core.hooksPath .githooks`; CI runs the same checks on every PR.
-- Before a PR that changes a game's screens, run `./test.sh --browser` (local Chromium smoke tests: splash,
-  start, game-over card, the way home, phone landscape and desktop). When controls, sound or layout change,
-  also play it on a phone-sized screen.
+- **Test in the browser locally before every push**: run `./test.sh --browser` (local Chromium smoke tests:
+  splash, start, game-over card, the way home, phone landscape and desktop) and look at the screenshots in
+  `tests/browser/out/`. CI does not run these, so a push without them is untested in a browser. When
+  controls, sound or layout change, also play it on a phone-sized screen.
+- **A new feature comes with tests**: new game rules or behaviour (a new obstacle, power-up, scoring rule,
+  move, level) get a logic test in `<game>/test/*.test.js`; a new screen or a change to how one starts or
+  ends gets its checks in `<game>/test/smoke.cjs` (`begin`/`extra`). Add them in the same PR as the feature.
 - A game-logic bug fix comes with a test named after the bug.
 - **Every new game ships**, the same way it ships a cover and a home button:
   - a test hook on its own `window` namespace with `phase` (current screen) and `gameOver()`;
