@@ -1,0 +1,10 @@
+{
+  "name": "kid-custom-games-browser-tests",
+  "private": true,
+  "type": "module",
+  "description": "Local browser smoke tests. playwright-core only: it downloads no browser.",
+  "scripts": { "smoke": "node smoke.mjs" },
+  "devDependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

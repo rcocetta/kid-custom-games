@@ -68,3 +68,16 @@ New games must ship these from the start (all three existing games do; copy from
   under `/<repo-name>/`.
 - Paths are case-sensitive on Pages: the reference must match the filename exactly.
 - No server-side features: no redirects, rewrites, custom headers, or server code.
+
+## 5. Testing
+
+- Run `./test.sh` before every commit (lint + logic tests, about a second). The pre-commit hook does it once
+  enabled with `git config core.hooksPath .githooks`; CI runs the same checks on every PR.
+- Before a PR that changes a game's screens, run `./test.sh --browser` (local Chromium smoke tests: splash,
+  start, game-over card, the way home, phone landscape and desktop). When controls, sound or layout change,
+  also play it on a phone-sized screen.
+- A game-logic bug fix comes with a test named after the bug.
+- **Every new game ships**, the same way it ships a cover and a home button:
+  - a test hook on its own `window` namespace with `phase` (current screen) and `gameOver()`;
+  - `<game>/test/smoke.cjs` (see the existing games);
+  - at least one logic test in `<game>/test/*.test.js`.

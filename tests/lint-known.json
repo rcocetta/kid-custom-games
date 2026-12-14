@@ -1,0 +1,17 @@
+[
+  {
+    "rule": "L9",
+    "game": "jumpnduck",
+    "why": "house button on the game-over card not merged yet"
+  },
+  {
+    "rule": "L9",
+    "game": "taekwondo",
+    "why": "house button on the game-over card not merged yet"
+  },
+  {
+    "rule": "L9",
+    "game": "whackamoli",
+    "why": "house button on the game-over card not merged yet"
+  }
+]

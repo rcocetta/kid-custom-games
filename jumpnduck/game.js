@@ -631,6 +631,7 @@
       setPhase('splash');
     });
     setPhase('loading');
+    window.JumpNDuck.shell = { game, get phase() { return phase; }, gameOver() { if (phase === 'playing') onCrash(); } }; // test hook
   }
 
   if (typeof document !== 'undefined') {

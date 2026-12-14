@@ -45,9 +45,17 @@ The ground rules for every game are in [CLAUDE.md](CLAUDE.md). Keep them if you 
 3. Push a change to `main`, or run the **Build and deploy Pages** workflow from the Actions tab.
 4. Your site will be at `https://<your-username>.github.io/<repo-name>/`.
 
-The workflow ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)) runs `build.sh` on
-every pull request as a check, and deploys only what's on `main`. Work on a branch, open a PR,
-and merge when the game is ready for your kid.
+The workflow ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)) runs the lint and
+logic tests, then `build.sh`, on every pull request as a check, and deploys only what's on `main`.
+Work on a branch, open a PR, and merge when the game is ready for your kid.
+
+A healthy PR (see [Tests](#tests)):
+
+- lint + logic tests green in Actions, and `./build.sh` succeeds;
+- a game-logic bug fix comes with a test;
+- nothing test-related ends up in `docs/`;
+- UI changes: `./test.sh --browser` green;
+- controls, sound or layout changes: played by hand on a phone-sized screen.
 
 > **Privacy tip:** a GitHub Pages site is public, even when the repo is private (unless you're on
 > a paid plan with private Pages). Think twice before putting your kid's full name, photo or
@@ -151,13 +159,31 @@ build.sh        copies games into docs/ and writes docs/index.html
 
 ### Tests
 
-The taekwondo game has a few Node tests (no dependencies, Node 18+):
+No dependencies, Node 22:
 
 ```bash
-node --test taekwondo/test/
+./test.sh                              # lint + logic tests, about a second (also run by the pre-commit hook and CI)
+git config core.hooksPath .githooks    # one-time: run ./test.sh's checks before every commit
+SLOW=1 ./test.sh                       # also the Taekwondo CPU balance simulations (minutes)
 ```
 
-Some of the computer-opponent tests take several minutes.
+`tests/lint.mjs` checks the repo rules (known gaps are listed in `tests/lint-known.json`;
+silence a false positive with a `lint-ok: Lxx <reason>` comment on that line):
+
+- L1 no network APIs (`fetch`, XHR, WebSocket, beacons) in game code
+- L2 no hotlinked assets or stylesheets
+- L3 relative paths only (no `/...`)
+- L4 referenced files exist, with exact case
+- L5 `localStorage` keys start with `<game>:`
+- L6 `localStorage` used inside a `try`
+- L7 a reset control when a game stores anything
+- L8 house button on the splash
+- L9 house button on the game-over card
+- L10 outlined splash title
+- L11 `cover.svg` present, with the artwork comment and a 400×260 viewBox
+- L12 every `.js` file parses
+- L13 `build.sh` output: one card per game, no `.md`/`test/`/dotfiles, service-worker files present
+- L14 (warning only) a game has no `test/smoke.cjs` for the browser smoke tests
 
 ### Home-page app
 
