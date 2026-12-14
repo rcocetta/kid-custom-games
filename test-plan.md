@@ -311,7 +311,7 @@ and from the owner.
   (one-time), `SLOW=1 ./test.sh` (CPU balance, minutes), and one line per lint
   rule id (L1–L13). Keep it short.
 
-- [ ] **1.9 Local CI dry run.** Run exactly the commands of the new CI job
+- [x] **1.9 Local CI dry run.** Run exactly the commands of the new CI job
   (`node tests/lint.mjs` and `node --test '*/test/*.test.js'`) from a clean
   checkout of the branch (`git stash -u` first if needed, or a fresh
   `git worktree`); both pass.
@@ -487,8 +487,8 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Last done: 1.8
-Next task: 1.9
+Last done: 1.9 (Phase 1 done)
+Next task: 2.1
 
 ## 5. Questions for the owner
 
@@ -510,3 +510,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · 1.6 · added .githooks/pre-commit (lint + logic tests; test output hidden unless it fails) and enabled it locally with core.hooksPath · this commit itself went through the hook
 2026-12-14 · 1.7 · pages.yml: new test job (lint + logic tests, Node 22), build needs it; PR-only build and main-only deploy unchanged; .gitignore gets tests/browser/node_modules/ and tests/browser/out/ · not run in CI yet (no PR until 6.3)
 2026-12-14 · 1.8 · README Tests section rewritten: test.sh, hooksPath, SLOW=1, one line per lint rule L1-L13 · repo layout block still lists old folders; left as is (outside this task)
+2026-12-14 · 1.9 · ran the CI job commands in a fresh detached worktree of c32fd52: lint exit 0 (3 KNOWN L9), 25 pass / 2 skipped · worktree removed afterwards
