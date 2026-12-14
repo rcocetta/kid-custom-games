@@ -136,7 +136,7 @@ function blockRate(belt, limb, low, n) {
   return block / Math.max(1, block + hit);
 }
 
-test('CPU blocks LOW attacks too, more at higher belts', { timeout: 300000 }, () => {
+test('CPU blocks LOW attacks too, more at higher belts', { timeout: 300000, skip: !process.env.SLOW }, () => {
   const rows = [3, 5, 7].map(k => ({ k, low: blockRate(k, 'backKick', true, 40), mid: blockRate(k, 'backKick', false, 40) }));
   console.log('\nblock rate  low / mid');
   rows.forEach(r => console.log(belts[r.k].name.padEnd(6), Math.round(r.low * 100) + '% / ' + Math.round(r.mid * 100) + '%'));
@@ -147,7 +147,7 @@ test('CPU blocks LOW attacks too, more at higher belts', { timeout: 300000 }, ()
   assert.ok(rows[2].low < 0.95, 'never a perfect low block');
 });
 
-test('win rate rises with belt', { timeout: 600000 }, () => {
+test('win rate rises with belt', { timeout: 600000, skip: !process.env.SLOW }, () => {
   const N = 100;
   const names = Object.keys(bots);
   const rates = belts.map((b, k) => names.map(n => winRate(k, n, N)));

@@ -204,7 +204,7 @@ and from the owner.
   every false positive in the lint itself. Do **not** edit games. Check:
   `node tests/lint.mjs` exits 0.
 
-- [ ] **1.4 Slow Taekwondo tests opt-in.** In `taekwondo/test/cpu.test.js`, add
+- [x] **1.4 Slow Taekwondo tests opt-in.** In `taekwondo/test/cpu.test.js`, add
   `skip: !process.env.SLOW` to the options of the two slow tests (keep their
   timeouts). Nothing else changes. Check: `node --test 'taekwondo/test/*.test.js'`
   finishes in a few seconds with 2 skipped; `SLOW=1 node --test taekwondo/test/cpu.test.js`
@@ -434,7 +434,7 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Next task: 1.4
+Next task: 1.5
 
 ## 5. Questions for the owner
 
@@ -449,3 +449,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · 1.1 · added zero-dependency lint for L1-L5 and L12 · initial KEY heuristic also matched ordinary `key`/`*_KEYS`; narrowed it to KEY and *_KEY, then lint passed
 2026-12-14 · 1.2 · added shell, cover and build-output rules L6-L11/L13 · lint reports the three expected L9 gaps for jumpnduck, taekwondo and whackamoli
 2026-12-14 · 1.3 · added tests/lint-known.json for the three existing L9 game-over home-link gaps · lint exits 0 and prints all three as KNOWN
+2026-12-14 · 1.4 · made both Taekwondo balance simulations opt-in with SLOW · direct run reports 2 skipped; the requested glob command passes quickly but Node 22 summarizes each file as a suite; SLOW=1 starts the first balance test
