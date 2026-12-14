@@ -328,7 +328,7 @@ no timers or sleeps. The whole fast suite must stay under ~5 s.
   mulberry32-style function from `taekwondo/test/cpu.test.js`) and
   `run(game, seconds, inputFn, dt = 1/60)`, which steps the game's update
   function. Look at how the three cores step before fixing its signature.
-- [ ] **2.2 `flappyoli/test/game.test.js`:** a flap gives upward velocity;
+- [x] **2.2 `flappyoli/test/game.test.js`:** a flap gives upward velocity;
   with no input the run ends; passing an obstacle adds exactly 1 point; speed
   never passes the ceiling in `CONST` (the ceiling is 800) even after a long
   autopilot run; a hit costs a heart and the game ends at 0; best never
@@ -487,8 +487,8 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Last done: 2.1
-Next task: 2.2
+Last done: 2.2
+Next task: 2.3
 
 ## 5. Questions for the owner
 
@@ -512,3 +512,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · 1.8 · README Tests section rewritten: test.sh, hooksPath, SLOW=1, one line per lint rule L1-L13 · repo layout block still lists old folders; left as is (outside this task)
 2026-12-14 · 1.9 · ran the CI job commands in a fresh detached worktree of c32fd52: lint exit 0 (3 KNOWN L9), 25 pass / 2 skipped · worktree removed afterwards
 2026-12-14 · 2.1 · tests/helpers.js: seeded(), run(game, seconds, inputFn(game, t), dt, until) returning the drained events, and loadBrowserGlobal() (vm) because jumpnduck's createGame needs window.GameAssets from its browser-only assets.js · all three cores step with update(dt, input) and drain an events getter
+2026-12-14 · 2.2 · flappyoli/test/game.test.js, 6 tests · adapted: score is distance + food bonus, not +1 per obstacle, so the test checks score ~ distance and food/book add exactly FOOD_POINTS/BOOK_POINTS (food placed on Oli's head); SPEED_MAX is not in CONST, so 800 is a constant in the test; the long-run speed test clears obstacles each frame instead of an autopilot; added an invulnerability-after-hit test
