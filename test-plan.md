@@ -458,7 +458,7 @@ The owner agreed to a small refactor so the duel rules load in Node.
   (`phase`, `gameOver()`), a `test/smoke.cjs`, and at least one logic test, the
   same way it ships a cover and a home button. Keep the existing sections
   unchanged.
-- [ ] **6.2** Add this "healthy PR" checklist to `README.md` (contributing
+- [x] **6.2** Add this "healthy PR" checklist to `README.md` (contributing
   part): lint + logic tests green in Actions and `./build.sh` succeeds; logic
   bug fixes come with a test; nothing test-related ends up in `docs/`; UI
   changes: `./test.sh --browser` green; controls/sound/layout changes:
@@ -487,8 +487,8 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Last done: 6.1
-Next task: 6.2
+Last done: 6.2
+Next task: 6.3
 
 ## 5. Questions for the owner
 
@@ -537,3 +537,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · 5.2 · wizardbattoli/test/duel.test.js, 9 tests: two regression tests for f0e5caf (blocked bolt ends on the shield front; up close it still ends >= 70 px in front of the caster), each shown to fail when its line of the fix is removed (scratch copy); Fulminatrix 6, Vortex 8 / 2 through Defendo and vanishes, charged Vortex +2, Lumi 4 + 5 s blind + 8 s cooldown, KO ends the duel once, CPU harder per level (gap 3.6 -> 1.3 s, no Lumi at level 1, no combo before level 3), seeded CPU duel deterministic. tests/helpers.js loadBrowserGlobal takes an optional shared window · adapted: "trophy count" is not tested, the level/trophy bookkeeping (G.level++, G.trophies++ with storage) stays in the shell's showOver/goTrophy screen flow, not in createDuel
 2026-12-14 · 5.3 · ./test.sh: 53 pass, 2 skipped (slow CPU); ./test.sh --browser exit 0, same 21 lines as the 5.0 baseline (12 PASS game rows + home, 9 KNOWN over-home)
 2026-12-14 · 6.1 · CLAUDE.md: new "## 5. Testing" section appended; sections 1-4 unchanged
+2026-12-14 · 6.2 · README: healthy-PR checklist under the publish/PR workflow paragraph (the README has no separate contributing section); that paragraph now says CI runs lint + logic tests before build.sh

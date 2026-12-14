@@ -45,9 +45,17 @@ The ground rules for every game are in [CLAUDE.md](CLAUDE.md). Keep them if you 
 3. Push a change to `main`, or run the **Build and deploy Pages** workflow from the Actions tab.
 4. Your site will be at `https://<your-username>.github.io/<repo-name>/`.
 
-The workflow ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)) runs `build.sh` on
-every pull request as a check, and deploys only what's on `main`. Work on a branch, open a PR,
-and merge when the game is ready for your kid.
+The workflow ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)) runs the lint and
+logic tests, then `build.sh`, on every pull request as a check, and deploys only what's on `main`.
+Work on a branch, open a PR, and merge when the game is ready for your kid.
+
+A healthy PR (see [Tests](#tests)):
+
+- lint + logic tests green in Actions, and `./build.sh` succeeds;
+- a game-logic bug fix comes with a test;
+- nothing test-related ends up in `docs/`;
+- UI changes: `./test.sh --browser` green;
+- controls, sound or layout changes: played by hand on a phone-sized screen.
 
 > **Privacy tip:** a GitHub Pages site is public, even when the repo is private (unless you're on
 > a paid plan with private Pages). Think twice before putting your kid's full name, photo or
