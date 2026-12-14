@@ -333,7 +333,7 @@ no timers or sleeps. The whole fast suite must stay under ~5 s.
   never passes the ceiling in `CONST` (the ceiling is 800) even after a long
   autopilot run; a hit costs a heart and the game ends at 0; best never
   decreases.
-- [ ] **2.3 `jumpnduck/test/game.test.js`:** jumping clears a low obstacle;
+- [x] **2.3 `jumpnduck/test/game.test.js`:** jumping clears a low obstacle;
   ducking clears a high one; doing nothing collides; score grows over time;
   the game is over after a collision.
 - [ ] **2.4 `whackamoli/test/game.test.js`:** hitting an up mole scores;
@@ -487,8 +487,8 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Last done: 2.2
-Next task: 2.3
+Last done: 2.3
+Next task: 2.4
 
 ## 5. Questions for the owner
 
@@ -513,3 +513,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · 1.9 · ran the CI job commands in a fresh detached worktree of c32fd52: lint exit 0 (3 KNOWN L9), 25 pass / 2 skipped · worktree removed afterwards
 2026-12-14 · 2.1 · tests/helpers.js: seeded(), run(game, seconds, inputFn(game, t), dt, until) returning the drained events, and loadBrowserGlobal() (vm) because jumpnduck's createGame needs window.GameAssets from its browser-only assets.js · all three cores step with update(dt, input) and drain an events getter
 2026-12-14 · 2.2 · flappyoli/test/game.test.js, 6 tests · adapted: score is distance + food bonus, not +1 per obstacle, so the test checks score ~ distance and food/book add exactly FOOD_POINTS/BOOK_POINTS (food placed on Oli's head); SPEED_MAX is not in CONST, so 800 is a constant in the test; the long-run speed test clears obstacles each frame instead of an autopilot; added an invulnerability-after-hit test
+2026-12-14 · 2.3 · jumpnduck/test/game.test.js, 6 tests: jump clears a hand-placed rock, duck clears a duck-height bird, doing nothing crashes into either, score grows then freezes after the crash, best/newBest · spawning cannot be seeded to a known obstacle, so tests place one and remove the rest each frame
