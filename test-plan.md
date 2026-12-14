@@ -324,7 +324,7 @@ targets, not exact names. Drop or adapt any that the core cannot express, and
 log what you changed. Every test is deterministic: seeded random, fixed `dt`,
 no timers or sleeps. The whole fast suite must stay under ~5 s.
 
-- [ ] **2.1 `tests/helpers.js`** (CommonJS): `seeded(seed)` (copy the
+- [x] **2.1 `tests/helpers.js`** (CommonJS): `seeded(seed)` (copy the
   mulberry32-style function from `taekwondo/test/cpu.test.js`) and
   `run(game, seconds, inputFn, dt = 1/60)`, which steps the game's update
   function. Look at how the three cores step before fixing its signature.
@@ -487,8 +487,8 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Last done: 1.9 (Phase 1 done)
-Next task: 2.1
+Last done: 2.1
+Next task: 2.2
 
 ## 5. Questions for the owner
 
@@ -511,3 +511,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · 1.7 · pages.yml: new test job (lint + logic tests, Node 22), build needs it; PR-only build and main-only deploy unchanged; .gitignore gets tests/browser/node_modules/ and tests/browser/out/ · not run in CI yet (no PR until 6.3)
 2026-12-14 · 1.8 · README Tests section rewritten: test.sh, hooksPath, SLOW=1, one line per lint rule L1-L13 · repo layout block still lists old folders; left as is (outside this task)
 2026-12-14 · 1.9 · ran the CI job commands in a fresh detached worktree of c32fd52: lint exit 0 (3 KNOWN L9), 25 pass / 2 skipped · worktree removed afterwards
+2026-12-14 · 2.1 · tests/helpers.js: seeded(), run(game, seconds, inputFn(game, t), dt, until) returning the drained events, and loadBrowserGlobal() (vm) because jumpnduck's createGame needs window.GameAssets from its browser-only assets.js · all three cores step with update(dt, input) and drain an events getter
