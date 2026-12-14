@@ -431,7 +431,7 @@ The owner agreed to a small refactor so the duel rules load in Node.
 
 - [x] **5.0 Baseline.** Run `./test.sh --browser` and keep its output in the
   log as the "before" baseline.
-- [ ] **5.1 Refactor.** Read `wizardbattoli/game.js`, `spells.js`, `arena.js`
+- [x] **5.1 Refactor.** Read `wizardbattoli/game.js`, `spells.js`, `arena.js`
   and `STATE.md`. Move the pure duel rules (state, spells' effects on health,
   shield/blocking, opponent level progression, trophies) into a core factory in
   `game.js` that does not touch `document`/`window`/canvas. Export it the same
@@ -487,13 +487,14 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Last done: 5.0
-Next task: 5.1 (asked the owner first, see Questions)
+Last done: 5.1
+Next task: 5.2
 
 ## 5. Questions for the owner
 
 <!-- Write questions here, then stop. The owner answers below each question. -->
-(none)
+- 2026-12-14, task 5.1: the duel rules call sound/avatar/banner/page helpers throughout and use the asset skeleton for hit spans. Full refactor into createDuel(deps) with injected callbacks, tests only via the browser hook, or stop?
+  **Answer (owner, in session): do the full refactor.**
 
 ## 6. Progress log
 
@@ -532,3 +533,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
     PASS  whackamoli storage-blocked
     PASS  wizardbattoli 844x390 / 667x320 / 1280x800 / storage-blocked
 2026-12-14 · 5.0 · baseline = the 3.6 run (no game code changed since 1439823): wizardbattoli PASS at 844x390, 667x320, 1280x800 and storage-blocked; the other games as listed under 3.6
+2026-12-14 · 5.1 · wizardbattoli/game.js: the duel engine block is now createDuel(cfg) (re-indented, so review with `git diff -w`: +79/-41); numeric tuning moved to the top so Node can export before the browser-only code; page effects via cfg.on (sfx, avatar, card, shake, ended, later), Math.random -> cfg.rand (18 places; the shell passes nothing, so it is still Math.random); new tick(dt, input) holds the per-frame rule steps that were in step(); heroInput() now returns { dir, duck, jump } and tick applies it in the same order; the shell keeps thin cast/jump/turn/live/poseOf/opts/sustaining wrappers; WizGame also exposes createDuel. STATE.md updated · check: ./test.sh --browser identical to the 5.0 baseline; plus a scratch Chromium run of a full level-7 duel through WizGame.step (all five effect kinds, KO, over card, no errors)
