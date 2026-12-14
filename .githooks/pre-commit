@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Runs the fast checks before every commit.
+# Enable once per clone: git config core.hooksPath .githooks
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+node tests/lint.mjs
+node --test '*/test/*.test.js' >/dev/null || { echo "pre-commit: logic tests failed (run ./test.sh to see why)" >&2; exit 1; }
