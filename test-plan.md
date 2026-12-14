@@ -169,7 +169,7 @@ and from the owner.
     the same line. Use this sparingly and log each use.
   Check: `node tests/lint.mjs` runs and reports something sensible.
 
-- [ ] **1.2 `tests/lint.mjs`, game-shell rules.**
+- [x] **1.2 `tests/lint.mjs`, game-shell rules.**
   - **L6 storage guarded (heuristic):** each line using `localStorage` is
     inside a function body that contains `try` (a simple brace-depth scan is
     enough).
@@ -434,7 +434,7 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Next task: 1.2
+Next task: 1.3
 
 ## 5. Questions for the owner
 
@@ -447,3 +447,4 @@ Next task: 1.2
 YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known failures) -->
 2026-12-14 · 1.0 · created automated-tests from origin/main; committed and pushed the execution plan · existing untracked scratch files left untouched
 2026-12-14 · 1.1 · added zero-dependency lint for L1-L5 and L12 · initial KEY heuristic also matched ordinary `key`/`*_KEYS`; narrowed it to KEY and *_KEY, then lint passed
+2026-12-14 · 1.2 · added shell, cover and build-output rules L6-L11/L13 · lint reports the three expected L9 gaps for jumpnduck, taekwondo and whackamoli

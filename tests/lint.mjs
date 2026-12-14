@@ -75,19 +75,117 @@ function checkReferences(file, text) {
   }
 }
 
+function elementContents(html, id) {
+  const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const start = new RegExp(`<([a-z][\\w:-]*)\\b[^>]*\\bid=["']${escaped}["'][^>]*>`, 'i').exec(html);
+  if (!start) return null;
+  const tag = start[1];
+  const tags = new RegExp(`<\\/?${tag}\\b[^>]*>`, 'gi');
+  tags.lastIndex = start.index + start[0].length;
+  let depth = 1, match;
+  while ((match = tags.exec(html))) {
+    if (/^<\//.test(match[0])) depth--;
+    else if (!/\/>$/.test(match[0])) depth++;
+    if (depth === 0) return html.slice(start.index, tags.lastIndex);
+  }
+  return html.slice(start.index);
+}
+
+function hasHouseLink(html, inline = false) {
+  const classNeedle = inline ? /\bhome-btn\b[^"']*\binline\b|\binline\b[^"']*\bhome-btn\b/i : /\bhome-btn\b/i;
+  return [...html.matchAll(/<a\b[^>]*>/gi)].some(([tag]) => classNeedle.test(tag.match(/\bclass=["']([^"']*)["']/i)?.[1] || '')
+    && /\bhref=["']\.\.\/index\.html["']/i.test(tag)
+    && /\baria-label=["']All games["']/i.test(tag));
+}
+
+function checkStorageGuard(file, text) {
+  const braces = [];
+  const closeAt = new Map();
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '{') braces.push(i);
+    else if (text[i] === '}' && braces.length) closeAt.set(braces.pop(), i);
+  }
+  for (const match of text.matchAll(/\b(?:window\s*\.\s*)?localStorage\b/g)) {
+    const position = match.index;
+    const lineStart = text.lastIndexOf('\n', position - 1) + 1;
+    if (/^\s*(?:\/\/|\/\*|\*)/.test(text.slice(lineStart, position))) continue;
+    const ancestors = [...closeAt.entries()].filter(([open, close]) => open < position && close > position);
+    if (!ancestors.some(([open, close]) => /\btry\b/.test(text.slice(open, close)))) {
+      const line = text.slice(0, position).split(/\r?\n/).length;
+      report(file, line, 'L6', 'localStorage must be inside a function body guarded by try/catch');
+    }
+  }
+}
+
+function checkShell(game, index, html) {
+  const usesStorage = /\blocalStorage\b/.test(html)
+    || filesUnder(path.join(root, game)).some((file) => path.extname(file) === '.js' && /\blocalStorage\b/.test(fs.readFileSync(file, 'utf8')));
+  if (usesStorage && !/\bid=["'][^"']*reset[^"']*["']|>[^<]*reset[^<]*</i.test(html)) report(index, 1, 'L7', 'storage is used but the page has no reset control');
+
+  const splashId = /id=["']splash["']/i.test(html) ? 'splash' : 'title';
+  const splash = elementContents(html, splashId);
+  if (!splash || !hasHouseLink(splash)) report(index, 1, 'L8', `splash #${splashId} needs an All games home button`);
+
+  const over = elementContents(html, 'over');
+  if (!over || !hasHouseLink(over, true) || !/\.home-btn\.inline\s*\{[^}]*position\s*:\s*static\s*;/i.test(html)) {
+    report(index, 1, 'L9', 'game-over card needs an inline All games home button and static positioning');
+  }
+
+  const style = html.match(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/i)?.[1] || '';
+  const titleRules = [...style.matchAll(/(?:^|})\s*[^{}]*\bh1\b[^{}]*\{([^{}]*)\}/g)].map((match) => match[1]).join('\n');
+  if (!/-webkit-text-stroke\s*:/i.test(titleRules) || !/paint-order\s*:\s*stroke\s+fill/i.test(titleRules)) report(index, 1, 'L10', 'splash h1 needs a dark outline and paint-order: stroke fill');
+
+  const cover = path.join(root, game, 'cover.svg');
+  if (!fs.existsSync(cover)) report(cover, 1, 'L11', 'cover.svg is missing');
+  else {
+    const svg = fs.readFileSync(cover, 'utf8');
+    if (!svg.split(/\r?\n/, 1)[0].startsWith('<!-- ARTWORK: (c)')) report(cover, 1, 'L11', 'first line must start with <!-- ARTWORK: (c)');
+    if (!/viewBox=["']0 0 400 260["']/.test(svg)) report(cover, 1, 'L11', 'cover viewBox must be 0 0 400 260');
+    if (/\bhref\s*=\s*["'](?:https?:)?\/\//i.test(svg)) report(cover, 1, 'L11', 'cover must not reference external hrefs');
+  }
+}
+
 for (const game of gameDirs) {
   const dir = path.join(root, game);
   for (const file of filesUnder(dir)) {
     const ext = path.extname(file).toLowerCase();
-    if (ext === '.js') checkText(file, fs.readFileSync(file, 'utf8'), game);
+    if (ext === '.js') {
+      const source = fs.readFileSync(file, 'utf8');
+      checkText(file, source, game);
+      checkStorageGuard(file, source);
+    }
   }
   const index = path.join(dir, 'index.html');
   const html = fs.readFileSync(index, 'utf8');
   checkText(index, html, game);
   checkReferences(index, html);
+  checkStorageGuard(index, html);
+  checkShell(game, index, html);
   for (const [match] of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)) {
     const script = match.match(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/i)?.[1] ?? '';
     if (script.trim()) checkText(index, script, game);
+  }
+}
+
+const build = spawnSync('bash', ['build.sh'], { cwd: root, encoding: 'utf8' });
+if (build.status !== 0) report(path.join(root, 'build.sh'), 1, 'L13', `build failed: ${(build.stderr || build.stdout).trim().split(/\r?\n/)[0]}`);
+else {
+  const docs = path.join(root, 'docs');
+  const home = path.join(docs, 'index.html');
+  const builtHtml = fs.existsSync(home) ? fs.readFileSync(home, 'utf8') : '';
+  const cards = [...builtHtml.matchAll(/<a\s+class="card"\s+href="([^"]+\/index\.html)"/g)].map((m) => m[1]);
+  const expectedCards = gameDirs.map((game) => `${game}/index.html`).sort();
+  if (cards.length !== gameDirs.length || [...cards].sort().some((card, i) => card !== expectedCards[i])) report(home, 1, 'L13', 'docs home page must contain exactly one card per game');
+  if (fs.existsSync(docs)) for (const file of filesUnder(docs)) {
+    const rel = path.relative(docs, file).split(path.sep).join('/');
+    if (rel.endsWith('.md') || rel.split('/').includes('test')) report(file, 1, 'L13', 'generated docs must not contain Markdown files or test directories');
+    if (rel.split('/').some((part) => part.startsWith('.')) && rel !== '.nojekyll') report(file, 1, 'L13', 'generated docs must not contain dotfiles except .nojekyll');
+  }
+  const sw = fs.readFileSync(path.join(root, 'site/sw.js'), 'utf8');
+  const core = sw.match(/\bCORE\s*=\s*\[([^\]]*)\]/)?.[1] || '';
+  for (const [, item] of core.matchAll(/["']([^"']+)["']/g)) {
+    const rel = item === './' ? 'index.html' : item.replace(/^\.\//, '');
+    if (!fs.existsSync(path.join(docs, rel))) report(path.join(root, 'site/sw.js'), 1, 'L13', `service worker CORE entry is missing from docs: ${item}`);
   }
 }
 
