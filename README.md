@@ -175,6 +175,7 @@ silence a false positive with a `lint-ok: Lxx <reason>` comment on that line):
 - L11 `cover.svg` present, with the artwork comment and a 400×260 viewBox
 - L12 every `.js` file parses
 - L13 `build.sh` output: one card per game, no `.md`/`test/`/dotfiles, service-worker files present
+- L14 (warning only) a game has no `test/smoke.cjs` for the browser smoke tests
 
 ### Home-page app
 

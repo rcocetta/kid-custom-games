@@ -414,7 +414,7 @@ shared runner, `tests/browser/smoke.mjs`, loads those scripts.
   example the missing over-card house button from 1.3) goes into a
   `tests/browser/known.json` list, the same way as `lint-known.json`, and is
   logged. Do not fix it in the game.
-- [ ] **3.5 Lint addition:** L14, a game without `test/smoke.cjs` is a warning
+- [x] **3.5 Lint addition:** L14, a game without `test/smoke.cjs` is a warning
   (printed, not failing).
 - [ ] **3.6 Record the run.** Paste the PASS/FAIL/KNOWN lines of a local
   `./test.sh --browser` run into the Progress log (they go into the PR
@@ -487,8 +487,8 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Last done: 3.4
-Next task: 3.5
+Last done: 3.5
+Next task: 3.6
 
 ## 5. Questions for the owner
 
@@ -520,3 +520,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · 3.2 · test/smoke.cjs for all five games · whackamoli starts on Enter (it checks e.key); taekwondo begin = Tournament -> Oli -> Fight, wizardbattoli begin = Play -> Duel; their splash is #title and "play again" is #overMain
 2026-12-14 · 3.3 · tests/browser/package.json (private, module) + lock, devDependency playwright-core 1.65.2 exactly: its browsers.json lists chromium-headless-shell revision 1255, the one already installed (1.66.0 wants 1259)
 2026-12-14 · 3.4 · tests/browser/smoke.mjs + known.json (over-home for jumpnduck, taekwondo, whackamoli, same gap as lint L9) · ./test.sh --browser exit 0 in ~1.6 min · surprises: (1) Playwright's isVisible() counts opacity:0 as visible (Flappy hides its over card that way), so the runner uses its own "seen" check (display, visibility, opacity up the tree), and also checks the over card is NOT seen during play; (2) a pagehide console.log and a route() that evaluates in the leaving page both failed to read the phase at exit, so a click listener writes it to sessionStorage and the home page reads it back; verified by planting a restart-on-home-tap bug in docs/ (caught), then rebuilding. Extras: serviceWorkers blocked in contexts; `node smoke.mjs <game>...` runs only those games
+2026-12-14 · 3.5 · lint L14: a game without test/smoke.cjs prints `WARN L14`, exit code unchanged; README rule list updated · checked on a throwaway copy with whackamoli/test/smoke.cjs removed: warning printed, exit 0

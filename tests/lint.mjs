@@ -9,6 +9,7 @@ const gameDirs = fs.readdirSync(root, { withFileTypes: true })
     && fs.existsSync(path.join(root, entry.name, 'index.html')))
   .map((entry) => entry.name).sort();
 const failures = [];
+const warnings = []; // printed, never failing
 
 function filesUnder(dir) {
   const found = [];
@@ -161,6 +162,7 @@ for (const game of gameDirs) {
   checkReferences(index, html);
   checkStorageGuard(index, html);
   checkShell(game, index, html);
+  if (!fs.existsSync(path.join(dir, 'test', 'smoke.cjs'))) warnings.push(`${game}/test/smoke.cjs: WARN L14 no browser smoke test settings for this game`);
 }
 
 const build = spawnSync('bash', ['build.sh'], { cwd: root, encoding: 'utf8' });
@@ -218,5 +220,6 @@ for (const item of failures) {
 known.forEach((entry, index) => {
   if (!usedKnown.has(index)) console.log(`NOTE: known ${entry.rule} failure for ${entry.game} no longer occurs; remove its tests/lint-known.json entry`);
 });
+for (const warning of warnings) console.log(warning);
 if (!failures.length) console.log('Lint passed.');
 process.exitCode = unexpected ? 1 : 0;
