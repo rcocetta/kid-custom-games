@@ -138,11 +138,11 @@ and from the owner.
 
 ### Phase 1: repo rules lint + fast tests in CI
 
-- [ ] **1.0 Setup.** `git fetch origin && git checkout -b automated-tests origin/main`.
+- [x] **1.0 Setup.** `git fetch origin && git checkout -b automated-tests origin/main`.
   Copy this file into the repo root as `test-plan.md` if it is not there,
   commit it (`Tests: add execution plan`), push with `-u`. Do not open a PR.
 
-- [ ] **1.1 `tests/lint.mjs`, file and path rules.** A zero-dependency Node ESM
+- [x] **1.1 `tests/lint.mjs`, file and path rules.** A zero-dependency Node ESM
   script. It discovers games like `build.sh` (top-level dirs, not hidden, not
   `docs`, `tests`, containing `index.html`). For every failure it prints
   `path:line: Lxx message` and at the end exits 1 if anything failed that is not
@@ -432,9 +432,9 @@ The owner agreed to a small refactor so the duel rules load in Node.
 ## 4. Current position
 
 <!-- Update this whenever you commit. One or two lines. -->
-Branch: automated-tests (not created yet)
+Branch: automated-tests
 PR: (opened only in task 6.3)
-Next task: 1.0
+Next task: 1.2
 
 ## 5. Questions for the owner
 
@@ -445,3 +445,5 @@ Next task: 1.0
 
 <!-- One line per finished task, newest at the bottom:
 YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known failures) -->
+2026-12-14 · 1.0 · created automated-tests from origin/main; committed and pushed the execution plan · existing untracked scratch files left untouched
+2026-12-14 · 1.1 · added zero-dependency lint for L1-L5 and L12 · initial KEY heuristic also matched ordinary `key`/`*_KEYS`; narrowed it to KEY and *_KEY, then lint passed
