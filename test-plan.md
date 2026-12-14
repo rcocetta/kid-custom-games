@@ -336,7 +336,7 @@ no timers or sleeps. The whole fast suite must stay under ~5 s.
 - [x] **2.3 `jumpnduck/test/game.test.js`:** jumping clears a low obstacle;
   ducking clears a high one; doing nothing collides; score grows over time;
   the game is over after a collision.
-- [ ] **2.4 `whackamoli/test/game.test.js`:** hitting an up mole scores;
+- [x] **2.4 `whackamoli/test/game.test.js`:** hitting an up mole scores;
   hitting an empty hole does not; a missed mole costs a life; the level rises
   after enough hits; never two moles in one hole at the same time.
 - [ ] **2.5 Check.** `./test.sh` passes; the fast suite takes under ~5 s.
@@ -487,8 +487,8 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Last done: 2.3
-Next task: 2.4
+Last done: 2.4
+Next task: 2.5
 
 ## 5. Questions for the owner
 
@@ -514,3 +514,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · 2.1 · tests/helpers.js: seeded(), run(game, seconds, inputFn(game, t), dt, until) returning the drained events, and loadBrowserGlobal() (vm) because jumpnduck's createGame needs window.GameAssets from its browser-only assets.js · all three cores step with update(dt, input) and drain an events getter
 2026-12-14 · 2.2 · flappyoli/test/game.test.js, 6 tests · adapted: score is distance + food bonus, not +1 per obstacle, so the test checks score ~ distance and food/book add exactly FOOD_POINTS/BOOK_POINTS (food placed on Oli's head); SPEED_MAX is not in CONST, so 800 is a constant in the test; the long-run speed test clears obstacles each frame instead of an autopilot; added an invulnerability-after-hit test
 2026-12-14 · 2.3 · jumpnduck/test/game.test.js, 6 tests: jump clears a hand-placed rock, duck clears a duck-height bird, doing nothing crashes into either, score grows then freezes after the crash, best/newBest · spawning cannot be seeded to a known obstacle, so tests place one and remove the rest each frame
+2026-12-14 · 2.4 · whackamoli/test/game.test.js, 7 tests · adapted: the game has no holes or lives (moles walk to food; 5 eaten foods = game over), so: a thrown hammer on a mole scores 100 and bonks it; a throw on empty grass scores 0; an emerging mole cannot be hit; unwhacked moles eat 5 foods -> gameover; 10 hits -> level 2 and a shorter spawn interval; "never two moles in one hole" became "a mole spawns at least 25% of the width from its food"; best/newBest. Tests pin a mole under the marker or drop a hammer on it
