@@ -463,7 +463,7 @@ The owner agreed to a small refactor so the duel rules load in Node.
   bug fixes come with a test; nothing test-related ends up in `docs/`; UI
   changes: `./test.sh --browser` green; controls/sound/layout changes:
   hand-played on a phone-sized screen.
-- [ ] **6.3 Open the PR and hand over.** Run `./test.sh` once more, push,
+- [x] **6.3 Open the PR and hand over.** Run `./test.sh` once more, push,
   then open the single PR:
   `gh pr create --base main --head automated-tests --title "Automated tests: lint, logic and browser smoke tests" --body-file <file>`.
   Write the body so the owner can review it in one read:
@@ -486,9 +486,8 @@ The owner agreed to a small refactor so the duel rules load in Node.
 
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
-PR: (opened only in task 6.3)
-Last done: 6.2
-Next task: 6.3
+PR: #33
+ALL PHASES DONE, PR #33 ready for review
 
 ## 5. Questions for the owner
 
@@ -538,3 +537,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · 5.3 · ./test.sh: 53 pass, 2 skipped (slow CPU); ./test.sh --browser exit 0, same 21 lines as the 5.0 baseline (12 PASS game rows + home, 9 KNOWN over-home)
 2026-12-14 · 6.1 · CLAUDE.md: new "## 5. Testing" section appended; sections 1-4 unchanged
 2026-12-14 · 6.2 · README: healthy-PR checklist under the publish/PR workflow paragraph (the README has no separate contributing section); that paragraph now says CI runs lint + logic tests before build.sh
+2026-12-14 · 6.3 · ./test.sh green; opened PR #33 (automated-tests -> main); CI on the PR: test pass (7 s), build pass, deploy skipped (PR) · not merged: the owner merges
