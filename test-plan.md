@@ -416,7 +416,7 @@ shared runner, `tests/browser/smoke.mjs`, loads those scripts.
   logged. Do not fix it in the game.
 - [x] **3.5 Lint addition:** L14, a game without `test/smoke.cjs` is a warning
   (printed, not failing).
-- [ ] **3.6 Record the run.** Paste the PASS/FAIL/KNOWN lines of a local
+- [x] **3.6 Record the run.** Paste the PASS/FAIL/KNOWN lines of a local
   `./test.sh --browser` run into the Progress log (they go into the PR
   description in 6.3). Do **not** commit screenshots.
 
@@ -487,8 +487,8 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Last done: 3.5
-Next task: 3.6
+Last done: 3.6 (Phase 3 done; Phase 4 skipped by design)
+Next task: 5.0
 
 ## 5. Questions for the owner
 
@@ -521,3 +521,13 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · 3.3 · tests/browser/package.json (private, module) + lock, devDependency playwright-core 1.65.2 exactly: its browsers.json lists chromium-headless-shell revision 1255, the one already installed (1.66.0 wants 1259)
 2026-12-14 · 3.4 · tests/browser/smoke.mjs + known.json (over-home for jumpnduck, taekwondo, whackamoli, same gap as lint L9) · ./test.sh --browser exit 0 in ~1.6 min · surprises: (1) Playwright's isVisible() counts opacity:0 as visible (Flappy hides its over card that way), so the runner uses its own "seen" check (display, visibility, opacity up the tree), and also checks the over card is NOT seen during play; (2) a pagehide console.log and a route() that evaluates in the leaving page both failed to read the phase at exit, so a click listener writes it to sessionStorage and the home page reads it back; verified by planting a restart-on-home-tap bug in docs/ (caught), then rebuilding. Extras: serviceWorkers blocked in contexts; `node smoke.mjs <game>...` runs only those games
 2026-12-14 · 3.5 · lint L14: a game without test/smoke.cjs prints `WARN L14`, exit code unchanged; README rule list updated · checked on a throwaway copy with whackamoli/test/smoke.cjs removed: warning printed, exit 0
+2026-12-14 · 3.6 · local `./test.sh --browser` run (exit 0, ~1.6 min), for the PR description:
+    PASS  home page
+    PASS  flappyoli 844x390 / 667x320 / 1280x800 / storage-blocked
+    KNOWN jumpnduck 844x390 / 667x320 / 1280x800  over-home: game-over card has no .home-btn
+    PASS  jumpnduck storage-blocked
+    KNOWN taekwondo 844x390 / 667x320 / 1280x800  over-home: game-over card has no .home-btn
+    PASS  taekwondo storage-blocked
+    KNOWN whackamoli 844x390 / 667x320 / 1280x800  over-home: game-over card has no .home-btn
+    PASS  whackamoli storage-blocked
+    PASS  wizardbattoli 844x390 / 667x320 / 1280x800 / storage-blocked
