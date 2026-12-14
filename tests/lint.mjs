@@ -161,10 +161,6 @@ for (const game of gameDirs) {
   checkReferences(index, html);
   checkStorageGuard(index, html);
   checkShell(game, index, html);
-  for (const [match] of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)) {
-    const script = match.match(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/i)?.[1] ?? '';
-    if (script.trim()) checkText(index, script, game);
-  }
 }
 
 const build = spawnSync('bash', ['build.sh'], { cwd: root, encoding: 'utf8' });
@@ -189,19 +185,20 @@ else {
   }
 }
 
-for (const dir of ['site', 'tests']) {
+// node --check prints "<absolute path>:<line>", the source line, a caret, then "SyntaxError: ...".
+// Report the line number and the error itself, never the absolute path.
+function checkSyntax(file) {
+  const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+  if (result.status === 0) return;
+  const output = (result.stderr || result.stdout).trim();
+  const line = Number(output.split(/\r?\n/, 1)[0].match(/:(\d+)$/)?.[1]) || 1;
+  const error = output.split(/\r?\n/).find((text) => /^\w*Error\b/.test(text)) || 'does not parse';
+  report(file, line, 'L12', error);
+}
+for (const dir of ['site', 'tests', ...gameDirs]) {
   const full = path.join(root, dir);
   if (fs.existsSync(full)) for (const file of filesUnder(full)) {
-    if (path.extname(file).toLowerCase() === '.js') {
-      const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
-      if (result.status !== 0) report(file, 1, 'L12', (result.stderr || result.stdout).trim().split(/\r?\n/)[0]);
-    }
-  }
-}
-for (const game of gameDirs) for (const file of filesUnder(path.join(root, game))) {
-  if (path.extname(file).toLowerCase() === '.js') {
-    const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
-    if (result.status !== 0) report(file, 1, 'L12', (result.stderr || result.stdout).trim().split(/\r?\n/)[0]);
+    if (path.extname(file).toLowerCase() === '.js') checkSyntax(file);
   }
 }
 

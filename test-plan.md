@@ -269,7 +269,7 @@ and from the owner.
   files in `test/` folders. (The `--browser` branch will fail until Phase 3;
   that is fine.) Check: `./test.sh` passes.
 
-- [ ] **1.5b Two lint fixes** (found in the handover review).
+- [x] **1.5b Two lint fixes** (found in the handover review).
   (a) L12 prints only the first line of `node --check`'s stderr, which is the
   absolute file path, so the actual error is lost and a local path shows in CI
   logs. Report the repo-relative path and the `SyntaxError: …` line instead.
@@ -487,8 +487,8 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Last done: 1.5 (committed locally, plus the handover commit; neither pushed yet)
-Next task: 1.5b
+Last done: 1.5b
+Next task: 1.6
 
 ## 5. Questions for the owner
 
@@ -506,3 +506,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · 1.4 · made both Taekwondo balance simulations opt-in with SLOW · direct run reports 2 skipped; the requested glob command passes quickly but Node 22 summarizes each file as a suite; SLOW=1 starts the first balance test
 2026-12-14 · 1.5 · added executable root test.sh and verified ./test.sh · git add will record the mode change from chmod +x
 2026-12-14 · handover · ChatGPT stopped; work reviewed (see 0b); committed its staged 1.5 work as 1c1a9fb; added task 1.5b and Claude Code notes; not pushed, at the owner's request
+2026-12-14 · 1.5b · L12 now reports repo-relative path, the real line number and the SyntaxError line; removed the duplicate inline-<script> scan; the L12 loops merged into one · checked on a throwaway copy: planted syntax error and inline fetch( each reported once; no game has an inline <script> today, so a block was planted for the check
