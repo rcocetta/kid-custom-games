@@ -52,9 +52,9 @@ Work on a branch, open a PR, and merge when the game is ready for your kid.
 A healthy PR (see [Tests](#tests)):
 
 - lint + logic tests green in Actions, and `./build.sh` succeeds;
-- a game-logic bug fix comes with a test;
+- a new feature comes with tests, a game-logic bug fix with a test named after the bug;
 - nothing test-related ends up in `docs/`;
-- UI changes: `./test.sh --browser` green;
+- `./test.sh --browser` green locally before pushing (CI doesn't run it);
 - controls, sound or layout changes: played by hand on a phone-sized screen.
 
 > **Privacy tip:** a GitHub Pages site is public, even when the repo is private (unless you're on
@@ -159,7 +159,7 @@ build.sh        copies games into docs/ and writes docs/index.html
 
 ### Tests
 
-No dependencies, Node 22:
+No dependencies, Node 22. Full guide (layout, browser setup, writing tests): [tests/README.md](tests/README.md).
 
 ```bash
 ./test.sh                              # lint + logic tests, about a second (also run by the pre-commit hook and CI)
