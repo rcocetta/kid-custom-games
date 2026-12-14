@@ -195,7 +195,7 @@ and from the owner.
   Read each game's `index.html` before writing the selectors; games differ.
   Check: `node tests/lint.mjs`.
 
-- [ ] **1.3 Known failures.** Run the lint on `main`'s code. For every failure
+- [x] **1.3 Known failures.** Run the lint on `main`'s code. For every failure
   that is a **real** gap in a game (expected: L9 for `jumpnduck`, `taekwondo`,
   `whackamoli`), add an entry to `tests/lint-known.json`
   (`[{ "rule": "L9", "game": "jumpnduck", "why": "house button on the game-over card not merged yet" }]`).
@@ -434,7 +434,7 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Next task: 1.3
+Next task: 1.4
 
 ## 5. Questions for the owner
 
@@ -448,3 +448,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · 1.0 · created automated-tests from origin/main; committed and pushed the execution plan · existing untracked scratch files left untouched
 2026-12-14 · 1.1 · added zero-dependency lint for L1-L5 and L12 · initial KEY heuristic also matched ordinary `key`/`*_KEYS`; narrowed it to KEY and *_KEY, then lint passed
 2026-12-14 · 1.2 · added shell, cover and build-output rules L6-L11/L13 · lint reports the three expected L9 gaps for jumpnduck, taekwondo and whackamoli
+2026-12-14 · 1.3 · added tests/lint-known.json for the three existing L9 game-over home-link gaps · lint exits 0 and prints all three as KNOWN

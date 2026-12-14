@@ -212,10 +212,14 @@ if (fs.existsSync(knownFile)) {
   catch (error) { report(knownFile, 1, 'L0', `invalid JSON: ${error.message}`); }
 }
 let unexpected = 0;
+const usedKnown = new Set();
 for (const item of failures) {
   const knownIndex = known.findIndex((entry) => entry.rule === item.rule && item.file.startsWith(`${entry.game}/`));
-  if (knownIndex >= 0) console.log(`${item.file}:${item.line}: KNOWN ${item.rule} ${item.message}`);
+  if (knownIndex >= 0) { usedKnown.add(knownIndex); console.log(`${item.file}:${item.line}: KNOWN ${item.rule} ${item.message}`); }
   else { console.error(`${item.file}:${item.line}: ${item.rule} ${item.message}`); unexpected++; }
 }
+known.forEach((entry, index) => {
+  if (!usedKnown.has(index)) console.log(`NOTE: known ${entry.rule} failure for ${entry.game} no longer occurs; remove its tests/lint-known.json entry`);
+});
 if (!failures.length) console.log('Lint passed.');
 process.exitCode = unexpected ? 1 : 0;
