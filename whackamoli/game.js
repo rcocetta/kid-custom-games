@@ -754,4 +754,6 @@
     resize();
   });
   window.__wam = { game, images, get phase() { return phase; } };
+  window.WhackAMOli.shell = { game, get phase() { return phase; }, // test hook
+    gameOver() { if (phase === 'playing') { phase = 'over'; document.body.dataset.phase = 'over'; overT = OVER_DELAY; showOver(); } } };
 })();

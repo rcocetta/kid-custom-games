@@ -882,7 +882,12 @@
       window.requestAnimationFrame(frame);
     }
     const TUNE = api.tuning;
-    api.shell = { state: S, step: step, render: render, edge: edge, kd: kd, touch: touch, resize: resize };
+    api.shell = { state: S, step: step, render: render, edge: edge, kd: kd, touch: touch, resize: resize,
+      get phase() { return $('over').hidden ? S.screen : 'over'; }, // test hook
+      gameOver: function () { // test hook: the CPU wins the match
+        if (S.screen !== 'fight' || !S.fight || S.overShown) return;
+        S.fight.winner = 1; S.fight.state = 'matchOver'; S.fight.stateT = 0; showOver();
+      } };
     boot();
   })();
 })(typeof globalThis !== 'undefined' ? globalThis : this);

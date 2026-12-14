@@ -858,6 +858,11 @@
     W.requestAnimationFrame(frame);
   }
 
-  W.WizGame = { G, get D() { return D; }, step, cast, jump, startDuel, goLadder, goTitle, KEY };
+  W.WizGame = { G, get D() { return D; }, step, cast, jump, startDuel, goLadder, goTitle, KEY,
+    get phase() { return $('over').hidden ? G.screen : 'over'; }, // test hook
+    gameOver() { // test hook: the foe knocks Oli out (the over card follows END_WAIT later, as in a real duel)
+      if (G.screen !== 'fight' || !D || D.state === 'end') return;
+      D.state = 'fight'; hit(D.hero, D.hero.hp, '#fff', D.foe, 'zap');
+    } };
   boot();
 })();

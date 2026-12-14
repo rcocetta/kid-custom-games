@@ -571,7 +571,7 @@
       el.play.querySelector('b').textContent = 'Play';
       setPhase('splash');
     });
-    window.FlappyOli.shell = { game, get phase() { return phase; } }; // test hook
+    window.FlappyOli.shell = { game, get phase() { return phase; }, gameOver() { if (phase === 'playing') onOver(); } }; // test hook
   }
 
   if (typeof document !== 'undefined' && typeof window !== 'undefined' && window.FlappyAssets) {

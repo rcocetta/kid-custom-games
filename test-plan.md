@@ -347,7 +347,7 @@ Design: **each game keeps its own hook** under its own name (no shared global),
 and **each game has its own small test script** `<game>/test/smoke.cjs`. One
 shared runner, `tests/browser/smoke.mjs`, loads those scripts.
 
-- [ ] **3.1 Hooks in games (one commit per game is fine, but tick only when all
+- [x] **3.1 Hooks in games (one commit per game is fine, but tick only when all
   five are done).** In each game's browser shell, expose a hook under that
   game's own namespace with at least `phase` (current screen as a string) and
   `gameOver()` (go straight to the game-over card as if the player lost, using
@@ -487,8 +487,8 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Last done: 2.5 (Phase 2 done)
-Next task: 3.1
+Last done: 3.1
+Next task: 3.2
 
 ## 5. Questions for the owner
 
@@ -516,3 +516,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · 2.3 · jumpnduck/test/game.test.js, 6 tests: jump clears a hand-placed rock, duck clears a duck-height bird, doing nothing crashes into either, score grows then freezes after the crash, best/newBest · spawning cannot be seeded to a known obstacle, so tests place one and remove the rest each frame
 2026-12-14 · 2.4 · whackamoli/test/game.test.js, 7 tests · adapted: the game has no holes or lives (moles walk to food; 5 eaten foods = game over), so: a thrown hammer on a mole scores 100 and bonks it; a throw on empty grass scores 0; an emerging mole cannot be hit; unwhacked moles eat 5 foods -> gameover; 10 hits -> level 2 and a shorter spawn interval; "never two moles in one hole" became "a mole spawns at least 25% of the width from its food"; best/newBest. Tests pin a mole under the marker or drop a hammer on it
 2026-12-14 · 2.5 · ./test.sh passes: 44 pass, 2 skipped (slow CPU), whole run 0.8 s including lint and build
+2026-12-14 · 3.1 · test hooks: FlappyOli.shell + gameOver(); new JumpNDuck.shell and WhackAMOli.shell ({ game, phase, gameOver }); TKD.shell + phase/gameOver (CPU wins: fight.winner=1, matchOver, showOver); WizGame + phase/gameOver (foe KOs Oli via the real hit(); card follows END_WAIT 2.6 s later) · Flappy/JnD/Whack call the shell's own end function (onOver/onCrash/showOver); their core keeps simulating behind the card, harmless for tests. whackamoli's old window.__wam kept as is. Checked all five in Chromium (scratch script): phase splash/title -> playing/fight -> over, over card visible, no page errors. playwright-core 1.65.2 matches the installed chromium_headless_shell-1255
