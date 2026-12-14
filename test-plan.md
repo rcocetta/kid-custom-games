@@ -287,7 +287,7 @@ and from the owner.
   it with `git config core.hooksPath .githooks`, then make a commit and see it
   run.
 
-- [ ] **1.7 CI.** In `.github/workflows/pages.yml` add a `test` job before
+- [x] **1.7 CI.** In `.github/workflows/pages.yml` add a `test` job before
   `build` and make `build` `needs: [test]`:
   ```yaml
   test:
@@ -487,8 +487,8 @@ The owner agreed to a small refactor so the duel rules load in Node.
 <!-- Update this whenever you commit. One or two lines. -->
 Branch: automated-tests
 PR: (opened only in task 6.3)
-Last done: 1.6
-Next task: 1.7
+Last done: 1.7
+Next task: 1.8
 
 ## 5. Questions for the owner
 
@@ -508,3 +508,4 @@ YYYY-MM-DD · task id · what was done · notes (surprises, lint-ok uses, known 
 2026-12-14 · handover · ChatGPT stopped; work reviewed (see 0b); committed its staged 1.5 work as 1c1a9fb; added task 1.5b and Claude Code notes; not pushed, at the owner's request
 2026-12-14 · 1.5b · L12 now reports repo-relative path, the real line number and the SyntaxError line; removed the duplicate inline-<script> scan; the L12 loops merged into one · checked on a throwaway copy: planted syntax error and inline fetch( each reported once; no game has an inline <script> today, so a block was planted for the check
 2026-12-14 · 1.6 · added .githooks/pre-commit (lint + logic tests; test output hidden unless it fails) and enabled it locally with core.hooksPath · this commit itself went through the hook
+2026-12-14 · 1.7 · pages.yml: new test job (lint + logic tests, Node 22), build needs it; PR-only build and main-only deploy unchanged; .gitignore gets tests/browser/node_modules/ and tests/browser/out/ · not run in CI yet (no PR until 6.3)
